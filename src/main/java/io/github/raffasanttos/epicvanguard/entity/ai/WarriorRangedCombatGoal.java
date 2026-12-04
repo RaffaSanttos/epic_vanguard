@@ -8,7 +8,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.phys.Vec3;
 
@@ -19,7 +18,7 @@ import java.util.EnumSet;
  * mantém de 6 a 14 blocos do alvo (Arqueiro: 8 a 18), circula de lado e, se qualquer monstro chegar perto,
  * <b>foge andando</b> para longe dele (pathfinding, em velocidade de corrida) e continua atirando.
  * Puxa o arco e atira (gastando flechas da mochila, a não ser com Infinidade ou a config infiniteArrows).
- * Não atira se o dono estiver na linha de tiro.
+ * As flechas atravessam o dono e os companheiros.
  *
  * <p>Antes o recuo usava só {@code MoveControl.strafe}, que anda a 25% da velocidade: o zumbi alcançava o
  * arqueiro com facilidade. E sem visão do alvo ele ia direto até ele, terminando colado no inimigo.
@@ -158,9 +157,8 @@ public class WarriorRangedCombatGoal extends Goal {
 
         // ── Tiro ──
         boolean inRange = distSq <= shootRangeSqr();
-        boolean ownerInLine = isOwnerInLineOfFire(target);
-        if (!canSee || !inRange || ownerInLine || shotCooldown > 0) {
-            // Perdeu a visão ou o alcance: abaixa o arco (com o dono na frente, segura puxado esperando)
+        if (!canSee || !inRange || shotCooldown > 0) {
+            // Perdeu a visão ou o alcance: abaixa o arco
             if (warrior.isUsingItem() && (!canSee || !inRange)) {
                 warrior.stopUsingItem();
                 drawTicks = 0;
@@ -214,7 +212,7 @@ public class WarriorRangedCombatGoal extends Goal {
             retreatRecalcTicks = 10;
             Vec3 away = DefaultRandomPos.getPosAway(warrior, 12, 5, danger.position());
             if (away != null && away.distanceToSqr(danger.position()) > dangerSq && staysNearPost(away)) {
-                double speed = speedModifier * (warrior.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.QUICK_ESCAPE) ? 1.62D : 1.35D); // Fuga Rápida: +20%
+                double speed = speedModifier * (warrior.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.QUICK_ESCAPE) ? 1.38D : 1.15D); // Fuga Rápida: +20%
                 warrior.getNavigation().moveTo(away.x, away.y, away.z, speed);
                 retreating = true;
                 return;
@@ -244,20 +242,5 @@ public class WarriorRangedCombatGoal extends Goal {
         if (post == null) return true;
         double r = WarriorCompanionEntity.guardRangedRadius();
         return pos.distanceToSqr(Vec3.atBottomCenterOf(post)) <= r * r;
-    }
-
-    /** O dono está perto do segmento entre o guerreiro e o alvo (raio de 1,2 bloco)? */
-    private boolean isOwnerInLineOfFire(LivingEntity target) {
-        Player owner = warrior.getOwner();
-        if (owner == null || owner.level() != warrior.level()) return false;
-        Vec3 from = warrior.getEyePosition();
-        Vec3 to = target.getEyePosition();
-        Vec3 seg = to.subtract(from);
-        double lenSq = seg.lengthSqr();
-        if (lenSq < 1.0E-4D) return false;
-        Vec3 ownerPos = owner.position().add(0.0D, owner.getBbHeight() * 0.5D, 0.0D);
-        double t = Math.max(0.0D, Math.min(1.0D, ownerPos.subtract(from).dot(seg) / lenSq));
-        Vec3 closest = from.add(seg.scale(t));
-        return closest.distanceToSqr(ownerPos) < 1.2D * 1.2D;
     }
 }

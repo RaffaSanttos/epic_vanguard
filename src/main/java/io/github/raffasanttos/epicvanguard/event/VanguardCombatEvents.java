@@ -5,6 +5,7 @@ import io.github.raffasanttos.epicvanguard.command.VanguardCommand;
 import io.github.raffasanttos.epicvanguard.dialogue.WarriorSpeechSystem;
 import io.github.raffasanttos.epicvanguard.entity.CompanionSavedData;
 import io.github.raffasanttos.epicvanguard.entity.WarriorCompanionEntity;
+import io.github.raffasanttos.epicvanguard.entity.util.WarriorRangedHelper;
 import io.github.raffasanttos.epicvanguard.entity.util.WarriorTalents;
 import io.github.raffasanttos.epicvanguard.init.ModEntityTypes;
 import io.github.raffasanttos.epicvanguard.networking.Messages;
@@ -51,6 +52,17 @@ public class VanguardCombatEvents {
     public static void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel serverLevel) {
             VillageWarriorSpawner.tick(serverLevel);
+        }
+    }
+
+    /** As flechas de um guerreiro atravessam o dono e os companheiros dele. */
+    @SubscribeEvent
+    public static void onArrowImpact(net.minecraftforge.event.entity.ProjectileImpactEvent event) {
+        if (event.getProjectile() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
+                && arrow.getOwner() instanceof WarriorCompanionEntity shooter
+                && event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult hit
+                && WarriorRangedHelper.onArrowTouch(arrow, shooter, hit.getEntity())) {
+            event.setImpactResult(net.minecraftforge.event.entity.ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
         }
     }
 

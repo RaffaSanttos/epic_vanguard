@@ -1,5 +1,29 @@
 # Changelog — Epic Vanguard
 
+## 1.0.24 (Minecraft 1.20.1, Forge 47.x)
+
+### English
+
+- Fixed: with Epic Fight installed, archers and other companions with a bow and arrows ran up to enemies to punch them. They now keep their distance and shoot.
+- Companions with a bow and arrows no longer run into melee when your health is low; they defend you by shooting.
+- Archers run away from enemies a bit slower.
+- Much better aim with bows and crossbows: arrows used to fly over the target, and now also account for targets on the move.
+- Companions' arrows pass through you and your other companions and hit the enemy behind.
+- Fixed: companions' arrows bounced off enemies that had just been hit by someone else.
+- The Standard-bearer now has a banner slot of their own and carries the banner on the back, so both hands are free for weapons. Banners held in old saves move there by themselves.
+- Client and server must both be on 1.0.24 (network protocol changed).
+
+### Português
+
+- Corrigido: com o Epic Fight instalado, arqueiros e outros companheiros com arco e flechas corriam até os inimigos para bater com a mão. Agora mantêm distância e atiram.
+- Companheiros com arco e flechas não entram mais no corpo a corpo quando sua vida está baixa; eles te defendem atirando.
+- Os arqueiros fogem dos inimigos um pouco mais devagar.
+- Pontaria bem melhor com arco e besta: as flechas passavam por cima do alvo, e agora também contam com o alvo andando.
+- As flechas dos companheiros atravessam você e os outros companheiros e acertam o inimigo atrás.
+- Corrigido: as flechas dos companheiros ricocheteavam em inimigos que tinham acabado de apanhar de outro.
+- O Porta-estandarte agora tem um espaço próprio para o estandarte e o carrega nas costas, com as duas mãos livres para armas. Em saves antigos, o estandarte vai para lá sozinho.
+- Cliente e servidor precisam estar os dois na 1.0.24 (o protocolo de rede mudou).
+
 ## 1.0.21 (Minecraft 1.20.1, Forge 47.x)
 
 ### English

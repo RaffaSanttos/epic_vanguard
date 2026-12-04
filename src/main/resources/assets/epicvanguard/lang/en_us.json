@@ -311,6 +311,7 @@
   "epicvanguard.ui.skill.archer.header": "§2§l🏹 ARCHER",
   "epicvanguard.ui.skill.archer.buff": "§a✦ Marksmanship: §franged damage • faster draw",
   "epicvanguard.ui.skill.standard_bearer.header": "§5§l⚑ STANDARD-BEARER",
+  "epicvanguard.ui.banner_slot": "Banner (carried on the back)",
   "epicvanguard.ui.skill.standard_bearer.buff": "§d✦ Banner: §fResistance I aura • +15%% Health",
   "epicvanguard.text.companion_died": "§4☠ %s has fallen! §7(%s)§r\n§7Their items dropped at §f%s %s %s§7 (%s).",
   "epicvanguard.text.warrior_companion_screen.pickup.off": "§8Off: picks up nothing",

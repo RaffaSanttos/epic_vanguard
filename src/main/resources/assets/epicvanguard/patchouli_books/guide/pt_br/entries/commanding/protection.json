@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Companheiros em $(thing)Seguir$() ou $(thing)Guarda$() atacam o que te machuca.$(br2)$(thing)Intervenção Heroica$(): se sua vida cair para 3 corações ou menos, um companheiro próximo corre até a criatura que te ataca.$(br2)Companheiros com $(item)escudo$() o levantam contra flechas e golpes, e todos tentam fugir de creepers prestes a explodir."
+      "text": "Companheiros em $(thing)Seguir$() ou $(thing)Guarda$() atacam o que te machuca.$(br2)$(thing)Intervenção Heroica$(): se sua vida cair para 3 corações ou menos, um companheiro próximo corre até a criatura que te ataca (quem tem arco e flechas atira de longe).$(br2)Companheiros com $(item)escudo$() o levantam contra flechas e golpes, e todos tentam fugir de creepers prestes a explodir."
     },
     {
       "type": "patchouli:text",

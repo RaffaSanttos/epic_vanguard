@@ -15,7 +15,7 @@
     {
       "type": "patchouli:text",
       "title": "Auto-Equipar",
-      "text": "Coloque equipamento melhor na $(thing)mochila$() e o companheiro veste sozinho depois de um tempo fora de combate: armadura pela proteção, arma corpo a corpo pelo dano, escudo se a mão secundária estiver vazia (estandarte no Porta-estandarte, nada no Arqueiro). A peça antiga volta para a mochila.$(br2)Ele nunca troca um arco ou besta e ignora itens quase quebrados."
+      "text": "Coloque equipamento melhor na $(thing)mochila$() e o companheiro veste sozinho depois de um tempo fora de combate: armadura pela proteção, arma corpo a corpo pelo dano, escudo se a mão secundária estiver vazia (menos o Arqueiro; o Porta-estandarte põe um estandarte nas costas). A peça antiga volta para a mochila.$(br2)Ele nunca troca um arco ou besta e ignora itens quase quebrados."
     },
     {
       "type": "patchouli:text",
@@ -25,7 +25,7 @@
     {
       "type": "patchouli:text",
       "title": "Arco e Besta",
-      "text": "Qualquer companheiro com $(item)arco$() ou $(item)besta$() na mão principal e $(item)flechas$() na mochila luta de longe, mantendo distância do alvo. Se um monstro chega perto, ele corre para longe e continua atirando. As flechas dele nunca acertam você nem seus outros companheiros.$(br2)Sem flechas numa luta, ele saca a melhor arma corpo a corpo da mochila. O $(l:epicvanguard:classes/archer)Arqueiro$() volta ao arco quando tiver flechas de novo."
+      "text": "Qualquer companheiro com $(item)arco$() ou $(item)besta$() na mão principal e $(item)flechas$() na mochila luta de longe, mantendo distância do alvo. Se um monstro chega perto, ele corre para longe e continua atirando. As flechas dele atravessam você e seus outros companheiros.$(br2)Sem flechas numa luta, ele saca a melhor arma corpo a corpo da mochila. O $(l:epicvanguard:classes/archer)Arqueiro$() volta ao arco quando tiver flechas de novo."
     },
     {
       "type": "patchouli:text",

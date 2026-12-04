@@ -193,6 +193,76 @@ public class FeatureTests {
         helper.succeed();
     }
 
+    private static WarriorCompanionEntity bowman(GameTestHelper helper, UUID owner) {
+        WarriorCompanionEntity w = spawn(helper, ModEntityTypes.ARCHER_COMPANION.get(), -4, 0);
+        recruit(w, owner);
+        w.getWarriorInventory().setItem(WarriorInventory.SLOT_WEAPON_MAIN, new ItemStack(Items.BOW));
+        w.getWarriorInventory().setItem(WarriorInventory.SLOT_BACKPACK_START, new ItemStack(Items.ARROW, 64));
+        w.syncEquipmentWithInventory();
+        return w;
+    }
+
+    /** Atira e move a flecha na hora: o chunk do teste pode ainda não estar ativo. */
+    private static void shootAndFly(GameTestHelper helper, WarriorCompanionEntity archer, Zombie zombie) {
+        WarriorRangedHelper.shootAt(archer, zombie, 1.0F);
+        for (Arrow arrow : helper.getLevel().getEntitiesOfClass(Arrow.class, archer.getBoundingBox().inflate(4.0D), a -> a.getOwner() == archer)) {
+            for (int i = 0; i < 10 && !arrow.isRemoved(); i++) arrow.tick();
+        }
+    }
+
+    /** Colega no meio, colado no zumbi: a flecha atravessa o colega e acerta o zumbi. */
+    @GameTest(template = PLATFORM, timeoutTicks = 60)
+    public static void arrowPassesThroughAllyAndHitsEnemy(GameTestHelper helper) {
+        UUID owner = UUID.randomUUID();
+        WarriorCompanionEntity archer = bowman(helper, owner);
+        WarriorCompanionEntity ally = spawn(helper, ModEntityTypes.WARRIOR_COMPANION.get(), 1, 0);
+        recruit(ally, owner);
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, CENTER.offset(2, 0, 0));
+        float allyHealth = ally.getHealth();
+        shootAndFly(helper, archer, zombie);
+        check(helper, zombie.getHealth() < zombie.getMaxHealth(), "a flecha deveria atravessar o colega e ferir o zumbi");
+        check(helper, ally.getHealth() == allyHealth, "o colega não deveria se ferir");
+        helper.succeed();
+    }
+
+    /** Monstro que acabou de apanhar de outro companheiro: a flecha fere em vez de ricochetear. */
+    @GameTest(template = PLATFORM, timeoutTicks = 60)
+    public static void arrowHurtsRecentlyHitEnemy(GameTestHelper helper) {
+        WarriorCompanionEntity archer = bowman(helper, UUID.randomUUID());
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, CENTER.offset(2, 0, 0));
+        zombie.hurt(zombie.damageSources().generic(), 12.0F);
+        float before = zombie.getHealth();
+        shootAndFly(helper, archer, zombie);
+        check(helper, zombie.getHealth() < before, "a flecha deveria ferir o zumbi que acabou de apanhar");
+        helper.succeed();
+    }
+
+    /** A mira acerta o meio do alvo em toda distância de tiro, parado ou andando. */
+    @GameTest(template = PLATFORM)
+    public static void arrowAimHitsAtEveryRange(GameTestHelper helper) {
+        for (double speed : new double[]{1.9D, 2.5D, 3.15D}) {
+            for (double dist = 2.0D; dist <= 30.0D; dist += 1.0D) {
+                for (double walk : new double[]{0.0D, 0.15D}) {
+                    net.minecraft.world.phys.Vec3 target = new net.minecraft.world.phys.Vec3(dist, -0.5D, 0.0D);
+                    net.minecraft.world.phys.Vec3 move = new net.minecraft.world.phys.Vec3(0.0D, 0.0D, walk);
+                    net.minecraft.world.phys.Vec3 v = WarriorRangedHelper.aimDirection(net.minecraft.world.phys.Vec3.ZERO, target, move, speed)
+                            .normalize().scale(speed);
+                    net.minecraft.world.phys.Vec3 pos = net.minecraft.world.phys.Vec3.ZERO;
+                    double best = 99.0D;
+                    for (int t = 0; t < 60; t++) { // mesma física do AbstractArrow
+                        for (int k = 0; k <= 10; k++) {
+                            best = Math.min(best, pos.add(v.scale(k / 10.0D)).distanceTo(target.add(move.scale(t + k / 10.0D))));
+                        }
+                        pos = pos.add(v);
+                        v = v.scale(0.99D).subtract(0.0D, 0.05D, 0.0D);
+                    }
+                    check(helper, best < 0.35D, "errou por " + best + " a " + dist + " blocos, velocidade " + speed);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
     // ── especializações ──────────────────────────────────────────────────────
 
     @GameTest(template = PLATFORM)
@@ -214,6 +284,29 @@ public class FeatureTests {
                     "Arqueiro deveria puxar o arco mais rápido");
         }
         helper.succeed();
+    }
+
+    /** A IA do Epic Fight (perseguir e socar) tinha prioridade sobre a do arco: o Arqueiro com flechas ia bater com a mão. */
+    @GameTest(template = PLATFORM, timeoutTicks = 100)
+    public static void archerWithArrowsUsesTheBowGoal(GameTestHelper helper) {
+        WarriorCompanionEntity archer = helper.spawn(ModEntityTypes.ARCHER_COMPANION.get(), CENTER.offset(-2, 0, 0));
+        WarriorInventory inv = archer.getWarriorInventory();
+        inv.setItem(WarriorInventory.SLOT_WEAPON_MAIN, new ItemStack(Items.BOW));
+        inv.setItem(WarriorInventory.SLOT_BACKPACK_START, new ItemStack(Items.ARROW, 64));
+        archer.syncEquipmentWithInventory();
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, CENTER.offset(2, 0, 0));
+        helper.onEachTick(() -> {
+            archer.setTarget(zombie);
+            // A IA de perseguir do Epic Fight só procura alvo a cada 20 ticks: olha a luta toda, não um instante
+            String running = archer.goalSelector.getRunningGoals()
+                    .map(g -> g.getGoal().getClass().getName()).toList().toString();
+            check(helper, !running.contains("epicfight"), "deveria lutar só com o arco, está em " + running);
+        });
+        helper.runAfterDelay(60, () -> {
+            check(helper, archer.goalSelector.getRunningGoals().anyMatch(g -> g.getGoal() instanceof io.github.raffasanttos.epicvanguard.entity.ai.WarriorRangedCombatGoal),
+                    "deveria estar lutando com o arco");
+            helper.succeed();
+        });
     }
 
     @GameTest(template = PLATFORM)
@@ -243,8 +336,22 @@ public class FeatureTests {
         WarriorCompanionEntity bearer = spawn(helper, ModEntityTypes.STANDARD_BEARER_COMPANION.get(), 0, 0);
         recruit(bearer, owner);
         bearer.applyEquipmentTier(0);
-        check(helper, bearer.getWarriorInventory().getItem(WarriorInventory.SLOT_WEAPON_OFF).getItem() instanceof BannerItem,
+        check(helper, bearer.getWarriorInventory().getItem(WarriorInventory.SLOT_BANNER).getItem() instanceof BannerItem,
                 "Porta-estandarte deveria começar com estandarte");
+        check(helper, bearer.getBackBanner().getItem() instanceof BannerItem, "o estandarte deveria aparecer nas costas");
+        check(helper, bearer.getOffhandItem().isEmpty(), "o estandarte não deveria ocupar a mão");
+
+        // Save antigo: estandarte na mão secundária vai para as costas
+        net.minecraft.nbt.CompoundTag old = new net.minecraft.nbt.CompoundTag();
+        WarriorInventory oldInv = new WarriorInventory();
+        oldInv.setItem(WarriorInventory.SLOT_WEAPON_OFF, new ItemStack(Items.RED_BANNER));
+        bearer.addAdditionalSaveData(old);
+        net.minecraft.nbt.CompoundTag oldInvTag = new net.minecraft.nbt.CompoundTag();
+        oldInv.saveToNBT(oldInvTag);
+        old.put("WarriorInventory", oldInvTag);
+        bearer.readAdditionalSaveData(old);
+        check(helper, bearer.getWarriorInventory().getItem(WarriorInventory.SLOT_BANNER).is(Items.RED_BANNER)
+                && bearer.getWarriorInventory().getItem(WarriorInventory.SLOT_WEAPON_OFF).isEmpty(), "o estandarte antigo deveria ir para as costas");
 
         WarriorCompanionEntity ally = spawn(helper, ModEntityTypes.WARRIOR_COMPANION.get(), 2, 0);
         recruit(ally, owner);
@@ -255,7 +362,7 @@ public class FeatureTests {
         check(helper, bearer.hasEffect(MobEffects.DAMAGE_RESISTANCE), "o próprio Porta-estandarte deveria receber Resistência");
         check(helper, !stranger.hasEffect(MobEffects.DAMAGE_RESISTANCE), "guerreiro de outro dono não deveria receber a aura");
 
-        bearer.getWarriorInventory().setItem(WarriorInventory.SLOT_WEAPON_OFF, ItemStack.EMPTY);
+        bearer.getWarriorInventory().setItem(WarriorInventory.SLOT_BANNER, ItemStack.EMPTY);
         check(helper, !bearer.hasBannerRaised(), "sem estandarte não há aura");
         helper.succeed();
     }

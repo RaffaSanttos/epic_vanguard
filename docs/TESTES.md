@@ -71,7 +71,7 @@ Na primeira vez o Gradle baixa o Epic Fight pelo CurseMaven (não precisa mais d
 - [ ] Corneta agachado: troca a formação (mensagem na barra). Coluna, Linha e Círculo: andar e virar; eles acompanham sem ficar presos.
 - [ ] Em formação, entrar numa luta: eles saem da formação para lutar e voltam depois.
 - [ ] Arqueiro (ovo no criativo): começa com arco e flechas, atira de longe, saca a espada sem flechas, grito "Chuva de Flechas".
-- [ ] Porta-estandarte: estandarte na mão secundária, aura de Resistência em você e aliados, grito "Reagrupar".
+- [ ] Porta-estandarte: estandarte no espaço próprio, aparecendo nas costas, aura de Resistência em você e aliados, grito "Reagrupar".
 - [ ] Qualquer guerreiro com arco/besta + flechas na mochila luta à distância; flechas não acertam você nem aliados.
 - [ ] Desgaste: aviso de durabilidade baixa no chat, troca automática quando quebra, reparo sentado na fogueira ou no Posto da Vanguarda com lingotes na mochila.
 - [ ] Montarias: em modo Seguir, monte num cavalo; o guerreiro monta num cavalo seu, domado e selado, e desmonta para lutar corpo a corpo.

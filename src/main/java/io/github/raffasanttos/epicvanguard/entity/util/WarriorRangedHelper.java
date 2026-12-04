@@ -7,6 +7,7 @@ import io.github.raffasanttos.epicvanguard.inventory.WarriorInventory;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -17,11 +18,47 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.phys.Vec3;
 
 /** Arco e besta dos guerreiros: munição, tempo de puxada e disparo. */
 public final class WarriorRangedHelper {
 
+    /** Marca as flechas miradas (a Chuva de Flechas fica de fora). */
+    private static final String AIMED_SHOT_TAG = "epicvanguard_aimed_shot";
+
     private WarriorRangedHelper() {}
+
+    /**
+     * Direção para a flecha chegar no alvo, contando a queda (0,05 por tick), o atrito do ar (1%) e o quanto o alvo
+     * anda até lá. Procura o menor tempo de voo que a velocidade do disparo alcança.
+     */
+    public static Vec3 aimDirection(Vec3 from, Vec3 target, Vec3 targetMove, double speed) {
+        for (double t = 1.0D; t <= 60.0D; t += 0.25D) {
+            double reach = (1.0D - Math.pow(0.99D, t)) / 0.01D;
+            double drop = 0.05D * (t - reach) / 0.01D;
+            Vec3 needed = target.add(targetMove.scale(t)).subtract(from).add(0.0D, drop, 0.0D).scale(1.0D / reach);
+            if (needed.lengthSqr() <= speed * speed) return needed;
+        }
+        return target.subtract(from); // longe demais: atira reto
+    }
+
+    /**
+     * Flecha de um guerreiro encostou em {@code hit}. Devolve true se ela deve atravessar (dono e companheiros).
+     * Em inimigo, tira a imunidade de quem acabou de apanhar, senão a flecha ricocheteia sem ferir.
+     */
+    public static boolean onArrowTouch(AbstractArrow arrow, WarriorCompanionEntity shooter, Entity hit) {
+        if (!shooter.isAlliedTo(hit)) {
+            if (!arrow.level().isClientSide && arrow.getTags().contains(AIMED_SHOT_TAG)) hit.invulnerableTime = 0;
+            return false;
+        }
+        // O vanilla não procura outro alvo no mesmo tick depois de atravessar alguém, e a flecha anda mais de 2 blocos
+        // por tick: pularia o monstro colado no aliado. Recua para terminar este tick onde tocou no aliado.
+        Vec3 move = arrow.getDeltaMovement();
+        Vec3 start = arrow.position();
+        Vec3 touch = hit.getBoundingBox().inflate(0.3D).clip(start, start.add(move)).orElse(start);
+        arrow.setPos(touch.subtract(move));
+        return true;
+    }
 
     public static boolean isRangedWeapon(ItemStack stack) {
         return stack.getItem() instanceof BowItem || stack.getItem() instanceof CrossbowItem;
@@ -148,13 +185,13 @@ public final class WarriorRangedHelper {
             arrow = bow.customArrow(arrow);
         }
 
-        double dx = target.getX() - warrior.getX();
-        double dy = target.getY(0.3333333333333333D) - arrow.getY();
-        double dz = target.getZ() - warrior.getZ();
-        double horizontal = Math.sqrt(dx * dx + dz * dz);
         float velocity = crossbow ? 3.15F : 1.6F + power * 0.9F;
-        float inaccuracy = (float) (14 - warrior.level().getDifficulty().getId() * 4) * 0.5F;
-        arrow.shoot(dx, dy + horizontal * (crossbow ? 0.12D : 0.2D), dz, velocity, Math.max(1.0F, inaccuracy));
+        // Quanto o alvo andou no último tick (getDeltaMovement não serve: o atrito já zerou a velocidade de quem anda)
+        Vec3 targetMove = new Vec3(target.getX() - target.xo, 0.0D, target.getZ() - target.zo);
+        if (targetMove.lengthSqr() > 1.0D) targetMove = Vec3.ZERO; // teleporte
+        Vec3 aim = aimDirection(arrow.position(), new Vec3(target.getX(), target.getY(0.5D), target.getZ()), targetMove, velocity);
+        arrow.shoot(aim.x, aim.y, aim.z, velocity, isArcher(warrior) ? 0.5F : 1.5F);
+        arrow.addTag(AIMED_SHOT_TAG);
 
         // Dano: base vanilla da flecha * config * talento, + Força (Power) do arco
         double damage = arrow.getBaseDamage() * EpicVanguardConfig.rangedDamageMultiplier();

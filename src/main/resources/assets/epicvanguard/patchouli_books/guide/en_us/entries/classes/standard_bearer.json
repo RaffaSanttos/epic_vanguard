@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)With a $(item)banner$() in the off hand, gives $(thing)Resistance I$() to you, to themselves and to your companions within 8 blocks (more with talents).$(li)Without the banner there is no aura: keep one in the backpack.$(br2)$(thing)Warcry$(): Rally. See $(l:epicvanguard:classes/warcries)Warcries$()."
+      "text": "$(li)With a $(item)banner$() on their back (own slot, below the off hand), gives $(thing)Resistance I$() to you, to themselves and to your companions within 8 blocks (more with talents).$(li)Without the banner there is no aura: keep one in the backpack.$(br2)$(thing)Warcry$(): Rally. See $(l:epicvanguard:classes/warcries)Warcries$()."
     },
     {
       "type": "patchouli:text",

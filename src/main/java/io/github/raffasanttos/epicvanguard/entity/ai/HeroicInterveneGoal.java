@@ -1,6 +1,7 @@
 package io.github.raffasanttos.epicvanguard.entity.ai;
 
 import io.github.raffasanttos.epicvanguard.entity.WarriorCompanionEntity;
+import io.github.raffasanttos.epicvanguard.entity.util.WarriorRangedHelper;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -39,6 +40,9 @@ public class HeroicInterveneGoal extends Goal {
     public boolean canUse() {
         if (!warrior.isRecruited() || warrior.getCombatMode() == 2) return false;
         if (warrior.isTalking() || warrior.isInventoryOpen() || warrior.isDuelMode() || warrior.isPrisoner()) return false;
+
+        // Quem tem arco e flechas defende o dono atirando, sem se jogar no meio da luta
+        if (WarriorRangedHelper.canFightAtRange(warrior)) return false;
 
         if (!warrior.isOwnerInCriticalDanger()) return false;
 

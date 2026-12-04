@@ -1,14 +1,20 @@
 package io.github.raffasanttos.epicvanguard.compat.epicfight;
 
 import io.github.raffasanttos.epicvanguard.entity.WarriorCompanionEntity;
+import io.github.raffasanttos.epicvanguard.entity.util.WarriorRangedHelper;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
 import yesman.epicfight.api.animation.Animator;
 import yesman.epicfight.api.animation.LivingMotions;
 import yesman.epicfight.gameasset.Animations;
 import yesman.epicfight.world.capabilities.entitypatch.Factions;
 import yesman.epicfight.world.capabilities.entitypatch.HumanoidMobPatch;
+import yesman.epicfight.gameasset.MobCombatBehaviors;
 import yesman.epicfight.world.entity.ai.attribute.EpicFightAttributes;
+import yesman.epicfight.world.entity.ai.goal.AnimatedAttackGoal;
+import yesman.epicfight.world.entity.ai.goal.CombatBehaviors;
+import yesman.epicfight.world.entity.ai.goal.TargetChasingGoal;
 
 public class WarriorCompanionPatch extends HumanoidMobPatch<WarriorCompanionEntity> {
 
@@ -58,6 +64,45 @@ public class WarriorCompanionPatch extends HumanoidMobPatch<WarriorCompanionEnti
         event.add(io.github.raffasanttos.epicvanguard.init.ModEntityTypes.STANDARD_BEARER_COMPANION.get(), EpicFightAttributes.STUN_ARMOR.get(), 2.0D);
         event.add(io.github.raffasanttos.epicvanguard.init.ModEntityTypes.STANDARD_BEARER_COMPANION.get(), EpicFightAttributes.MAX_STAMINA.get(), 20.0D);
         event.add(io.github.raffasanttos.epicvanguard.init.ModEntityTypes.STANDARD_BEARER_COMPANION.get(), EpicFightAttributes.STAMINA_REGEN.get(), 1.0D);
+    }
+
+    @Override
+    public void setAIAsInfantry(boolean holdingRangedWeapon) {
+        addMeleeGoals(this.getHoldingItemWeaponMotionBuilder());
+    }
+
+    @Override
+    public void setAIAsMounted(Entity ridingEntity) {
+        if (this.isArmed() && ridingEntity instanceof AbstractHorse) {
+            addMeleeGoals(MobCombatBehaviors.MOUNT_HUMANOID_BEHAVIORS);
+        }
+    }
+
+    /**
+     * As mesmas IAs que o Epic Fight instala (perseguir o alvo e golpear), com as mesmas prioridades, mas paradas
+     * enquanto o guerreiro pode atirar. Com arco, o Epic Fight usa golpes de soco e passa na frente do
+     * WarriorRangedCombatGoal: o Arqueiro corria até o monstro para bater com a mão.
+     */
+    private void addMeleeGoals(CombatBehaviors.Builder<HumanoidMobPatch<?>> behaviors) {
+        if (behaviors == null) return;
+        WarriorCompanionEntity warrior = this.original;
+        warrior.goalSelector.addGoal(0, new AnimatedAttackGoal<HumanoidMobPatch<?>>(this, behaviors.build(this)) {
+            @Override
+            public boolean canUse() {
+                return !WarriorRangedHelper.canFightAtRange(warrior) && super.canUse();
+            }
+        });
+        warrior.goalSelector.addGoal(1, new TargetChasingGoal(this, warrior, 1.0D, true) {
+            @Override
+            public boolean canUse() {
+                return !WarriorRangedHelper.canFightAtRange(warrior) && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !WarriorRangedHelper.canFightAtRange(warrior) && super.canContinueToUse();
+            }
+        });
     }
 
     @Override

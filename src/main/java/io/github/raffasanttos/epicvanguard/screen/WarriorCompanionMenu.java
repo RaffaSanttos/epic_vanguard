@@ -10,12 +10,15 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 
 public class WarriorCompanionMenu extends AbstractContainerMenu {
     private final int entityId;
     private final WarriorInventory warriorInv;
+    /** Posição do espaço do estandarte na lista de slots (depois do inventário do jogador). */
+    private static final int BANNER_MENU_SLOT = 57;
+    private final boolean standardBearer;
 
     public WarriorCompanionMenu(int containerId, Inventory playerInv, FriendlyByteBuf extraData) {
         this(containerId, playerInv, extraData.readInt());
@@ -27,6 +30,8 @@ public class WarriorCompanionMenu extends AbstractContainerMenu {
 
         Player player = playerInv.player;
         Entity entity = player.level().getEntity(entityId);
+        this.standardBearer = entity instanceof WarriorCompanionEntity w
+                && w.getSpecialization() == WarriorCompanionEntity.SPEC_STANDARD_BEARER;
         if (entity instanceof WarriorCompanionEntity warrior) {
             this.warriorInv = warrior.getWarriorInventory();
             if (!player.level().isClientSide) {
@@ -99,6 +104,24 @@ public class WarriorCompanionMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             this.addSlot(new Slot(playerInv, col, 32 + col * 18, 167));
         }
+
+        // ── Estandarte (x=33, y=57), só no Porta-estandarte ───────────────────
+        this.addSlot(new Slot(this.warriorInv, WarriorInventory.SLOT_BANNER, 33, 57) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return standardBearer && stack.getItem() instanceof BannerItem;
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
+            }
+
+            @Override
+            public boolean isActive() {
+                return standardBearer;
+            }
+        });
     }
 
     @Override
@@ -111,9 +134,9 @@ public class WarriorCompanionMenu extends AbstractContainerMenu {
 
             int warriorSlots = 21; // indices 0 a 20
             int playerInvStart = 21;
-            int playerInvEnd = this.slots.size(); // 57
+            int playerInvEnd = BANNER_MENU_SLOT;
 
-            if (index < warriorSlots) {
+            if (index < warriorSlots || index == BANNER_MENU_SLOT) {
                 // Do Guerreiro -> Vai para o Inventário do Jogador
                 if (!this.moveItemStackTo(stackInSlot, playerInvStart, playerInvEnd, true)) {
                     return ItemStack.EMPTY;
@@ -140,6 +163,11 @@ public class WarriorCompanionMenu extends AbstractContainerMenu {
                     if (!stackInSlot.isEmpty() && !moved) {
                         moved = this.moveItemStackTo(stackInSlot, WarriorInventory.SLOT_WEAPON_OFF, WarriorInventory.SLOT_WEAPON_OFF + 1, false);
                     }
+                }
+
+                // Estandarte vai para as costas do Porta-estandarte
+                else if (stackInSlot.getItem() instanceof BannerItem) {
+                    moved = this.moveItemStackTo(stackInSlot, BANNER_MENU_SLOT, BANNER_MENU_SLOT + 1, false);
                 }
 
                 // 3. Se não couber nos slots de equipamento OU se for qualquer outro item comum (comida, blocos, etc.),
@@ -183,6 +211,10 @@ public class WarriorCompanionMenu extends AbstractContainerMenu {
                 warrior.clearInventoryOpenPlayer(player);
             }
         }
+    }
+
+    public Slot getBannerSlot() {
+        return this.slots.get(BANNER_MENU_SLOT);
     }
 
     public int getEntityId() {

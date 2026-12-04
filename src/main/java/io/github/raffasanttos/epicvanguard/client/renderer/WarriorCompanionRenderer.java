@@ -29,6 +29,7 @@ public class WarriorCompanionRenderer extends HumanoidMobRenderer<WarriorCompani
                 new HumanoidModel<>(pContext.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
                 pContext.getModelManager()
         ));
+        this.addLayer(new WarriorBannerLayer(this));
     }
 
     @Override

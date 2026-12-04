@@ -96,7 +96,7 @@ public final class WarriorEquipment {
         return bestIndex >= 0 && swap(inv, WarriorInventory.SLOT_WEAPON_MAIN, bestIndex);
     }
 
-    /** Porta-estandarte usa estandarte na mão secundária (aura); os outros usam escudo. */
+    /** Porta-estandarte leva o estandarte nas costas (aura); os outros usam escudo na mão secundária. */
     private static boolean isStandardBearer(WarriorCompanionEntity w) {
         return w.getSpecialization() == WarriorCompanionEntity.SPEC_STANDARD_BEARER;
     }
@@ -106,12 +106,13 @@ public final class WarriorEquipment {
     }
 
     private static boolean equipOffhandIfEmpty(WarriorCompanionEntity w, WarriorInventory inv) {
-        if (!inv.getItem(WarriorInventory.SLOT_WEAPON_OFF).isEmpty()) return false;
+        int slot = isStandardBearer(w) ? WarriorInventory.SLOT_BANNER : WarriorInventory.SLOT_WEAPON_OFF;
+        if (!inv.getItem(slot).isEmpty()) return false;
         if (w.getSpecialization() == WarriorCompanionEntity.SPEC_ARCHER) return false; // arco usa as duas mãos
         for (int i = WarriorInventory.SLOT_BACKPACK_START; i <= WarriorInventory.SLOT_BACKPACK_END; i++) {
             ItemStack cand = inv.getItem(i);
             if (isOffhandItemFor(w, cand) && !nearlyBroken(cand)) {
-                return swap(inv, WarriorInventory.SLOT_WEAPON_OFF, i);
+                return swap(inv, slot, i);
             }
         }
         return false;

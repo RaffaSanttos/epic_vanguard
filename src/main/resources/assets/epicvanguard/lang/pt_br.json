@@ -311,6 +311,7 @@
   "epicvanguard.ui.skill.archer.header": "§2§l🏹 ARQUEIRO",
   "epicvanguard.ui.skill.archer.buff": "§a✦ Pontaria: §fdano à distância • puxada rápida",
   "epicvanguard.ui.skill.standard_bearer.header": "§5§l⚑ PORTA-ESTANDARTE",
+  "epicvanguard.ui.banner_slot": "Estandarte (vai nas costas)",
   "epicvanguard.ui.skill.standard_bearer.buff": "§d✦ Estandarte: §faura de Resistência I • +15%% Vida",
   "epicvanguard.text.companion_died": "§4☠ %s morreu! §7(%s)§r\n§7Os itens dele caíram em §f%s %s %s§7 (%s).",
   "epicvanguard.text.warrior_companion_screen.pickup.off": "§8Desligada: não pega nada",

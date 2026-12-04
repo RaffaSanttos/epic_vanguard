@@ -169,6 +169,9 @@ public class WarriorCompanionEntity extends PathfinderMob {
     /** Bitmask dos talentos desbloqueados ({@link WarriorPerk}). */
     private static final EntityDataAccessor<Integer> PERKS =
             SynchedEntityData.defineId(WarriorCompanionEntity.class, EntityDataSerializers.INT);
+    /** Estandarte nas costas, para o cliente desenhar (o item de verdade fica no WarriorInventory). */
+    private static final EntityDataAccessor<ItemStack> BACK_BANNER =
+            SynchedEntityData.defineId(WarriorCompanionEntity.class, EntityDataSerializers.ITEM_STACK);
 
     // ── Constantes de Especialização ──────────────────────────────────────────
     public static final int SPEC_NONE = 0;
@@ -621,6 +624,7 @@ public class WarriorCompanionEntity extends PathfinderMob {
         this.entityData.define(WARCRY_COOLDOWN, 0);
         this.entityData.define(PERSONALITY, 0);
         this.entityData.define(PERKS, 0);
+        this.entityData.define(BACK_BANNER, ItemStack.EMPTY);
     }
 
     // ── Getters / Setters ─────────────────────────────────────────────────────
@@ -1124,10 +1128,15 @@ public class WarriorCompanionEntity extends PathfinderMob {
         return allies;
     }
 
-    /** Porta-estandarte com estandarte na mão secundária: Resistência I (e Velocidade I com Marcha) para os aliados. */
+    /** Estandarte que aparece nas costas (vazio se não tiver). */
+    public ItemStack getBackBanner() {
+        return this.entityData.get(BACK_BANNER);
+    }
+
+    /** Porta-estandarte com estandarte nas costas: Resistência I (e Velocidade I com Marcha) para os aliados. */
     public boolean hasBannerRaised() {
         return getSpecialization() == SPEC_STANDARD_BEARER
-                && this.getWarriorInventory().getItem(WarriorInventory.SLOT_WEAPON_OFF).getItem() instanceof net.minecraft.world.item.BannerItem;
+                && this.getWarriorInventory().getItem(WarriorInventory.SLOT_BANNER).getItem() instanceof net.minecraft.world.item.BannerItem;
     }
 
     public double getBannerAuraRadius() {
@@ -1160,7 +1169,8 @@ public class WarriorCompanionEntity extends PathfinderMob {
             case SPEC_STANDARD_BEARER -> {
                 net.minecraft.world.item.Item[] banners = {Items.WHITE_BANNER, Items.RED_BANNER, Items.BLUE_BANNER,
                         Items.YELLOW_BANNER, Items.GREEN_BANNER, Items.BLACK_BANNER};
-                warriorInventory.setItem(WarriorInventory.SLOT_WEAPON_OFF, new ItemStack(banners[this.random.nextInt(banners.length)]));
+                warriorInventory.setItem(WarriorInventory.SLOT_WEAPON_OFF, ItemStack.EMPTY);
+                warriorInventory.setItem(WarriorInventory.SLOT_BANNER, new ItemStack(banners[this.random.nextInt(banners.length)]));
             }
             default -> {}
         }
@@ -1577,6 +1587,11 @@ public class WarriorCompanionEntity extends PathfinderMob {
         if (!this.isUsingItem()) {
             syncSlot(EquipmentSlot.MAINHAND, WarriorInventory.SLOT_WEAPON_MAIN);
             syncSlot(EquipmentSlot.OFFHAND, WarriorInventory.SLOT_WEAPON_OFF);
+        }
+        ItemStack banner = getSpecialization() == SPEC_STANDARD_BEARER
+                ? warriorInventory.getItem(WarriorInventory.SLOT_BANNER) : ItemStack.EMPTY;
+        if (!ItemStack.matches(banner, getBackBanner())) {
+            this.entityData.set(BACK_BANNER, banner.copy());
         }
     }
 
@@ -2019,6 +2034,13 @@ public class WarriorCompanionEntity extends PathfinderMob {
         }
         if (pCompound.contains("WarriorInventory")) {
             warriorInventory.loadFromNBT(pCompound.getCompound("WarriorInventory"));
+            // Saves até a 1.0.22: o estandarte ficava na mão secundária
+            ItemStack off = warriorInventory.getItem(WarriorInventory.SLOT_WEAPON_OFF);
+            if (getSpecialization() == SPEC_STANDARD_BEARER && off.getItem() instanceof net.minecraft.world.item.BannerItem
+                    && warriorInventory.getItem(WarriorInventory.SLOT_BANNER).isEmpty()) {
+                warriorInventory.setItem(WarriorInventory.SLOT_WEAPON_OFF, ItemStack.EMPTY);
+                warriorInventory.setItem(WarriorInventory.SLOT_BANNER, off);
+            }
         }
     }
 

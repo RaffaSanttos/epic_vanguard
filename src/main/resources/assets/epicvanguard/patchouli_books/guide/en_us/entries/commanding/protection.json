@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Companions in $(thing)Follow$() or $(thing)Guard$() attack whatever hurts you.$(br2)$(thing)Heroic Intervention$(): if your health drops to 3 hearts or less, a nearby companion rushes to the creature attacking you.$(br2)Companions holding a $(item)shield$() raise it against arrows and incoming blows, and everyone tries to get away from creepers about to explode."
+      "text": "Companions in $(thing)Follow$() or $(thing)Guard$() attack whatever hurts you.$(br2)$(thing)Heroic Intervention$(): if your health drops to 3 hearts or less, a nearby companion rushes to the creature attacking you (those with a bow and arrows shoot it instead).$(br2)Companions holding a $(item)shield$() raise it against arrows and incoming blows, and everyone tries to get away from creepers about to explode."
     },
     {
       "type": "patchouli:text",

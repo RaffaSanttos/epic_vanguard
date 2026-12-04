@@ -23,7 +23,7 @@ import io.github.raffasanttos.epicvanguard.compat.epicfight.EpicFightCompat;
 /**
  * Inventário do Guerreiro Companheiro (Epic Vanguard).
  *
- * Layout dos 21 slots:
+ * Layout dos 22 slots:
  *   0  – Elmo          (ArmorItem HELMET)
  *   1  – Peitoral      (ArmorItem CHESTPLATE)
  *   2  – Calças        (ArmorItem LEGGINGS)
@@ -31,6 +31,7 @@ import io.github.raffasanttos.epicvanguard.compat.epicfight.EpicFightCompat;
  *   4  – Arma Principal (Espadas, Machados, Arcos, etc.)
  *   5  – Arma Secundária / Escudo (Escudos, Armas secundárias)
  *   6–20 – Mochila livre (15 slots - aceita qualquer item comum)
+ *   21 – Estandarte do Porta-estandarte (aparece nas costas)
  */
 public class WarriorInventory extends SimpleContainer {
 
@@ -43,7 +44,9 @@ public class WarriorInventory extends SimpleContainer {
     public static final int SLOT_BACKPACK_START = 6;
     public static final int SLOT_BACKPACK_END   = 20;
 
-    private static final int SIZE = 21;
+    public static final int SLOT_BANNER         = 21;
+
+    private static final int SIZE = 22;
 
     public WarriorInventory() {
         super(SIZE);
@@ -103,8 +106,8 @@ public class WarriorInventory extends SimpleContainer {
             case SLOT_LEGS   -> isArmorForSlot(stack, EquipmentSlot.LEGS);
             case SLOT_BOOTS  -> isArmorForSlot(stack, EquipmentSlot.FEET);
             case SLOT_WEAPON_MAIN -> isWeaponOrShield(stack);
-            // Mão secundária também aceita estandarte (aura do Porta-estandarte)
-            case SLOT_WEAPON_OFF -> isWeaponOrShield(stack) || stack.getItem() instanceof net.minecraft.world.item.BannerItem;
+            case SLOT_WEAPON_OFF -> isWeaponOrShield(stack);
+            case SLOT_BANNER -> stack.getItem() instanceof net.minecraft.world.item.BannerItem;
             default          -> true; // slots 6-20 (mochila) aceitam qualquer item
         };
     }

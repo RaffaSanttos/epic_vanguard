@@ -21,11 +21,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class WarriorCompanionScreen extends AbstractContainerScreen<WarriorCompanionMenu> {
+    private static final ResourceLocation LOOM_TEXTURE = new ResourceLocation("textures/gui/container/loom.png");
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(EpicVanguardMod.MOD_ID, "textures/gui/warrior_hud.png");
 
@@ -260,6 +262,14 @@ public class WarriorCompanionScreen extends AbstractContainerScreen<WarriorCompa
         guiGraphics.fill(fx + fw - 2, fy + 1, fx + fw - 1, fy + fh - 1, 0xFF555555);
         guiGraphics.fill(fx + 1, fy + fh - 2, fx + fw - 1, fy + fh - 1, 0xFF555555);
         guiGraphics.blit(TEXTURE, leftPos + 1, topPos + 1, 1, 1, CONTENT_W - 3, CONTENT_H - 3);
+        // Espaço do estandarte (só no Porta-estandarte): copia o quadro da mão secundária e o desenho do tear vanilla
+        Slot bannerSlot = menu.getBannerSlot();
+        if (bannerSlot.isActive()) {
+            guiGraphics.blit(TEXTURE, leftPos + bannerSlot.x - 1, topPos + bannerSlot.y - 1, 32, 38, 18, 18);
+            if (!bannerSlot.hasItem()) {
+                guiGraphics.blit(LOOM_TEXTURE, leftPos + bannerSlot.x, topPos + bannerSlot.y, 176, 0, 16, 16);
+            }
+        }
 
         WarriorCompanionEntity warrior = getCompanion();
         if (warrior != null) {
@@ -462,6 +472,9 @@ public class WarriorCompanionScreen extends AbstractContainerScreen<WarriorCompa
         } else {
             super.render(guiGraphics, mouseX, mouseY, delta);
             renderTooltip(guiGraphics, mouseX, mouseY);
+            if (hoveredSlot == menu.getBannerSlot() && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()) {
+                guiGraphics.renderTooltip(this.font, Component.translatable("epicvanguard.ui.banner_slot"), mouseX, mouseY);
+            }
 
             // Tooltip rica ao passar o mouse sobre o nível e a barra de XP
             WarriorCompanionEntity warrior = getCompanion();

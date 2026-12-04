@@ -15,7 +15,7 @@
     {
       "type": "patchouli:text",
       "title": "Auto-Equip",
-      "text": "Put better gear in the $(thing)backpack$() and the companion wears it on their own after a moment out of combat: armor by protection, melee weapon by damage, a shield if the off-hand is empty (a banner for the Standard-bearer, nothing for the Archer). The old piece goes back to the backpack.$(br2)They never swap out a bow or crossbow, and skip nearly broken items."
+      "text": "Put better gear in the $(thing)backpack$() and the companion wears it on their own after a moment out of combat: armor by protection, melee weapon by damage, a shield if the off-hand is empty (not for the Archer; the Standard-bearer puts a banner on their back instead). The old piece goes back to the backpack.$(br2)They never swap out a bow or crossbow, and skip nearly broken items."
     },
     {
       "type": "patchouli:text",
@@ -25,7 +25,7 @@
     {
       "type": "patchouli:text",
       "title": "Bows and Crossbows",
-      "text": "Any companion with a $(item)bow$() or $(item)crossbow$() in the main hand and $(item)arrows$() in the backpack fights at range, keeping distance from the target. If a monster gets close, they run away from it and keep shooting. Their arrows never hit you or your other companions.$(br2)Out of arrows in a fight, they draw the best melee weapon from the backpack. The $(l:epicvanguard:classes/archer)Archer$() goes back to the bow when there are arrows again."
+      "text": "Any companion with a $(item)bow$() or $(item)crossbow$() in the main hand and $(item)arrows$() in the backpack fights at range, keeping distance from the target. If a monster gets close, they run away from it and keep shooting. Their arrows pass through you and your other companions.$(br2)Out of arrows in a fight, they draw the best melee weapon from the backpack. The $(l:epicvanguard:classes/archer)Archer$() goes back to the bow when there are arrows again."
     },
     {
       "type": "patchouli:text",

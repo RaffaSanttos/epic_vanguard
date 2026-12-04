@@ -113,8 +113,12 @@ public class EpicFightCompat {
         public static void registerPatchedRenderers(PatchedRenderersEvent.Add event) {
             for (var type : getCompanionTypes()) {
                 Armatures.registerEntityTypeArmature(type, Armatures.BIPED);
-                event.addPatchedEntityRenderer(type,
-                        entityType -> new PCustomHumanoidEntityRenderer(Meshes.BIPED_OUTLAYER, event.getContext(), entityType));
+                event.addPatchedEntityRenderer(type, entityType -> {
+                    var renderer = new PCustomHumanoidEntityRenderer<>(Meshes.BIPED_OUTLAYER, event.getContext(), entityType);
+                    renderer.addPatchedLayer(io.github.raffasanttos.epicvanguard.client.renderer.WarriorBannerLayer.class,
+                            new EpicFightBannerLayer());
+                    return renderer;
+                });
             }
         }
     }

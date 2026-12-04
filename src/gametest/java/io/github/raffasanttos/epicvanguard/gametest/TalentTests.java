@@ -231,7 +231,7 @@ public class TalentTests {
     public static void bannerAuraTalents(GameTestHelper helper) {
         WarriorCompanionEntity w = spawn(helper, ModEntityTypes.STANDARD_BEARER_COMPANION.get(), 0, 0, WarriorPerk.HIGH_BANNER,
                 WarriorPerk.MARCH, WarriorPerk.LEARNING, WarriorPerk.COURAGE, WarriorPerk.INSPIRATION, WarriorPerk.PLANTED_BANNER);
-        w.getWarriorInventory().setItem(WarriorInventory.SLOT_WEAPON_OFF, new ItemStack(Items.RED_BANNER));
+        w.getWarriorInventory().setItem(WarriorInventory.SLOT_BANNER, new ItemStack(Items.RED_BANNER));
         UUID owner = UUID.randomUUID();
         w.setOwnerUUID(owner);
         w.setRecruited(true);
