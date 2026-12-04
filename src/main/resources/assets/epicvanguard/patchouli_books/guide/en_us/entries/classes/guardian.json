@@ -13,7 +13,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)+30% max health.$(li)+6 natural armor and +2 armor toughness.$(li)40% knockback resistance.$(li)Pairs best with a shield, which stops attacks from creatures (not falls, fire or lava).$(br2)$(thing)Warcry$(): Bastion's Roar, which pulls every nearby monster onto the Guardian."
+      "text": "$(li)+30% max health.$(li)+6 natural armor and +2 armor toughness.$(li)40% knockback resistance.$(li)Takes 5% less damage from hits (up to 15% with talents).$(li)Pairs best with a shield, which stops attacks from creatures (not falls, fire or lava).$(br2)$(thing)Warcry$(): Bastion's Roar, which pulls every nearby monster onto the Guardian."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Talents",
+      "text": "Level needed for each one:$(li)$(thing)2$(): Thick Skin, Provoker$(li)$(thing)4$(): Wall, Firm Footing$(li)$(thing)6$(): Thorns$(li)$(thing)8$(): Shield Bash$(li)$(thing)10$(): Bodyguard$(li)$(thing)12$(): Quick Roar$(li)$(thing)14$(): Last Bastion$(li)$(thing)16$(): Sentinel$(br2)Hover over them in the $(thing)Talents$() tab to see what they do."
     }
   ]
 }

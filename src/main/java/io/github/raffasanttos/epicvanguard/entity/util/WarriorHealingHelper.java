@@ -53,7 +53,7 @@ public class WarriorHealingHelper {
 
         // 1. Poção de Cura / Regeneração (requer Nível >= 3 do guerreiro)
         if (stack.getItem() instanceof PotionItem) {
-            if (warrior.getWarriorLevel() < 3) return -1;
+            if (!warrior.hasSkill(io.github.raffasanttos.epicvanguard.entity.WarriorSkill.POTIONS)) return -1;
             List<MobEffectInstance> effects = PotionUtils.getMobEffects(stack);
             for (MobEffectInstance effect : effects) {
                 if (effect.getEffect() == MobEffects.HEAL) {
@@ -100,7 +100,7 @@ public class WarriorHealingHelper {
 
     /** Médico de Campo: comida e poções curam 50% a mais. */
     private static float healMultiplier(WarriorCompanionEntity warrior) {
-        return warrior.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.FIELD_MEDIC) ? 1.5F : 1.0F;
+        return warrior.hasSkill(io.github.raffasanttos.epicvanguard.entity.WarriorSkill.FIELD_MEDIC) ? 1.5F : 1.0F;
     }
 
     public static void consumeHealingItem(WarriorCompanionEntity warrior, int slotIndex) {

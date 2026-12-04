@@ -13,7 +13,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Começa com arco (às vezes besta), flechas e uma espada reserva para quando as flechas acabam.$(li)Puxa o arco 20% mais rápido que os outros companheiros.$(li)Deixa a mão secundária vazia: sem escudo.$(li)Talentos: flechas que atravessam mais um inimigo e chance de soltar uma segunda flecha.$(br2)$(thing)Grito de guerra$(): Chuva de Flechas. Veja $(l:epicvanguard:classes/warcries)Gritos de Guerra$()."
+      "text": "$(li)Começa com arco (às vezes besta), flechas e uma espada reserva para quando as flechas acabam.$(li)Puxa o arco 20% mais rápido que os outros companheiros.$(li)+20% de dano com arco (até 40% com talentos).$(li)Deixa a mão secundária vazia: sem escudo.$(br2)$(thing)Grito de guerra$(): Chuva de Flechas. Veja $(l:epicvanguard:classes/warcries)Gritos de Guerra$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Talentos",
+      "text": "Nível de cada um:$(li)$(thing)2$(): Pontaria, Atirador$(li)$(thing)4$(): Aljava Cheia, Fuga Rápida$(li)$(thing)6$(): Flecha Gelada$(li)$(thing)8$(): Flecha Perfurante$(li)$(thing)10$(): Olho de Águia$(li)$(thing)12$(): Tiro Duplo$(li)$(thing)14$(): Alvo Marcado$(li)$(thing)16$(): Tiro Longo$(br2)Passe o mouse na aba $(thing)Talentos$() para ver o que fazem."
     }
   ]
 }

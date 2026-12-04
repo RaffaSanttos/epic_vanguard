@@ -3,6 +3,7 @@ package io.github.raffasanttos.epicvanguard.entity.util;
 import io.github.raffasanttos.epicvanguard.compat.epicfight.EpicFightCompat;
 import io.github.raffasanttos.epicvanguard.entity.CompanionSavedData;
 import io.github.raffasanttos.epicvanguard.entity.WarriorCompanionEntity;
+import io.github.raffasanttos.epicvanguard.entity.WarriorPerk;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -74,10 +75,13 @@ public class WarriorCombatHelper {
         if (warrior.getSpecialization() == WarriorCompanionEntity.SPEC_DUELIST &&
                 source.getDirectEntity() != null &&
                 !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            float dodgeChance = io.github.raffasanttos.epicvanguard.config.EpicVanguardConfig.duelistDodgeChance();
-            if (warrior.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.SPEC_T2)) dodgeChance += 0.10F; // Esquiva Aprimorada
+            float dodgeChance = WarriorTalents.dodgeChance(warrior, source);
             if (warrior.getRandom().nextFloat() < dodgeChance) {
-                if (warrior.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.SPEC_T1)) warrior.setCounterReady(true); // Contra-ataque
+                warrior.setCounterReady(true); // usado pelo talento Contra-ataque
+                if (warrior.hasPerk(WarriorPerk.SHADOW_STEP)) {
+                    warrior.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 60, 1, false, true));
+                }
                 warrior.level().playSound(null, warrior.getX(), warrior.getY(), warrior.getZ(),
                         SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.2F, 1.4F);
                 if (warrior.level() instanceof ServerLevel serverLevel) {
@@ -99,10 +103,7 @@ public class WarriorCombatHelper {
         ItemStack mainhand = warrior.getItemBySlot(EquipmentSlot.MAINHAND);
         if (offhand.getItem() instanceof ShieldItem || mainhand.getItem() instanceof ShieldItem) {
             float blockChance = io.github.raffasanttos.epicvanguard.config.EpicVanguardConfig.shieldBlockChance();
-            if (warrior.getSpecialization() == WarriorCompanionEntity.SPEC_GUARDIAN
-                    && warrior.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.SPEC_T1)) {
-                blockChance = Math.min(1.0F, blockChance + 0.15F); // Muralha
-            }
+            if (warrior.hasPerk(WarriorPerk.WALL)) blockChance += 0.20F;
             if (warrior.getRandom().nextFloat() < blockChance) {
                 warrior.level().playSound(null, warrior.getX(), warrior.getY(), warrior.getZ(),
                         SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -110,6 +111,7 @@ public class WarriorCombatHelper {
                     serverLevel.sendParticles(ParticleTypes.CRIT, warrior.getX(), warrior.getY() + 1.0D, warrior.getZ(),
                             8, 0.3D, 0.3D, 0.3D, 0.1D);
                 }
+                WarriorTalents.onShieldBlock(warrior, source);
                 float reduction = io.github.raffasanttos.epicvanguard.config.EpicVanguardConfig.shieldBlockReduction(); // padrão 80%
                 WarriorEquipmentWear.damageShield(warrior, amount * reduction);
                 return amount * (1.0F - reduction);

@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(thing)Arqueiro$(): uma chuva de flechas cai sobre até 6 monstros a até 16 blocos.$(br2)$(thing)Porta-estandarte$(): você e seus companheiros a até 12 blocos curam 2 corações e ganham Absorção II por 20 s.$(br2)No $(thing)nível 20$() todo grito recarrega 20% mais rápido."
+      "text": "$(thing)Arqueiro$(): uma chuva de flechas cai sobre até 6 monstros a até 16 blocos.$(br2)$(thing)Porta-estandarte$(): você e seus companheiros a até 12 blocos curam 2 corações e ganham Absorção II por 20 s.$(br2)No $(thing)nível 20$() todo grito recarrega duas vezes mais rápido."
     }
   ]
 }

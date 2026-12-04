@@ -35,9 +35,9 @@ public final class WarriorWarcry {
         applyLegendHeal(w);
     }
 
-    /** Talento Lenda: o grito também cura o dono e o próprio guerreiro. */
+    /** Habilidade Lenda (nível 20): o grito também cura o dono e o próprio guerreiro. */
     private static void applyLegendHeal(WarriorCompanionEntity w) {
-        if (!w.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.LEGEND)) return;
+        if (!w.hasSkill(io.github.raffasanttos.epicvanguard.entity.WarriorSkill.LEGEND)) return;
         w.heal(w.getMaxHealth() * 0.20F);
         Player owner = w.getOwner();
         if (owner != null && owner.distanceToSqr(w) <= 324.0D) {
@@ -80,8 +80,10 @@ public final class WarriorWarcry {
         w.level().playSound(null, w.getX(), w.getY(), w.getZ(),
                 SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.5F, 0.8F);
         spawnParticleRing(w, serverLevel, ParticleTypes.HAPPY_VILLAGER, 4.0D, 28);
+        // Talento Voz de Comando: 4 corações em vez de 2
+        float heal = w.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.COMMANDING_VOICE) ? 8.0F : 4.0F;
         for (LivingEntity ally : w.getAuraAllies(12.0D)) {
-            ally.heal(4.0F);
+            ally.heal(heal);
             ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 400, 1, false, true));
         }
         Player owner = w.getOwner();

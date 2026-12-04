@@ -13,7 +13,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)With a $(item)banner$() in the off hand, gives $(thing)Resistance I$() to you, to themselves and to your companions within 8 blocks.$(li)Without the banner there is no aura: keep one in the backpack.$(li)Talents: a wider aura (+4 blocks) and Speed I in the aura.$(br2)$(thing)Warcry$(): Rally. See $(l:epicvanguard:classes/warcries)Warcries$()."
+      "text": "$(li)With a $(item)banner$() in the off hand, gives $(thing)Resistance I$() to you, to themselves and to your companions within 8 blocks (more with talents).$(li)Without the banner there is no aura: keep one in the backpack.$(br2)$(thing)Warcry$(): Rally. See $(l:epicvanguard:classes/warcries)Warcries$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Talents",
+      "text": "Level needed for each one:$(li)$(thing)2$(): High Banner, Commanding Voice$(li)$(thing)4$(): March, Learning$(li)$(thing)6$(): High Morale$(li)$(thing)8$(): Courage$(li)$(thing)10$(): Inspiration$(li)$(thing)12$(): Rally Call$(li)$(thing)14$(): Planted Banner$(li)$(thing)16$(): Last Stand$(br2)Hover over them in the $(thing)Talents$() tab to see what they do."
     }
   ]
 }

@@ -38,7 +38,7 @@ public final class WarriorEquipmentWear {
     private static int scaledAmount(WarriorCompanionEntity warrior, float base) {
         if (!EpicVanguardConfig.equipmentWear() || warrior.level().isClientSide) return 0;
         double amount = base * EpicVanguardConfig.wearMultiplier();
-        if (warrior.hasPerk(WarriorPerk.CAREFUL_GEAR)) amount *= 0.5D;
+        if (warrior.hasSkill(io.github.raffasanttos.epicvanguard.entity.WarriorSkill.CAREFUL_GEAR)) amount *= 0.5D;
         int whole = (int) amount;
         // Parte fracionária vira chance (ex.: 0,5 = 50% de gastar 1)
         if (warrior.getRandom().nextDouble() < amount - whole) whole++;

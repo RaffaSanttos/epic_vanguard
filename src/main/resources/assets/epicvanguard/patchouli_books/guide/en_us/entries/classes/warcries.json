@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(thing)Archer$(): a rain of arrows falls on up to 6 monsters within 16 blocks.$(br2)$(thing)Standard-bearer$(): you and your companions within 12 blocks heal 2 hearts and get Absorption II for 20 s.$(br2)At $(thing)level 20$() every warcry recharges 20% faster."
+      "text": "$(thing)Archer$(): a rain of arrows falls on up to 6 monsters within 16 blocks.$(br2)$(thing)Standard-bearer$(): you and your companions within 12 blocks heal 2 hearts and get Absorption II for 20 s.$(br2)At $(thing)level 20$() every warcry recharges twice as fast."
     }
   ]
 }

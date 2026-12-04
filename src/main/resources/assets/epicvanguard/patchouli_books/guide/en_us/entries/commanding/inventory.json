@@ -25,7 +25,7 @@
     {
       "type": "patchouli:text",
       "title": "Bows and Crossbows",
-      "text": "Any companion with a $(item)bow$() or $(item)crossbow$() in the main hand and $(item)arrows$() in the backpack fights at range, keeping distance from the target. Their arrows never hit you or your other companions.$(br2)Out of arrows in a fight, they draw the best melee weapon from the backpack. The $(l:epicvanguard:classes/archer)Archer$() goes back to the bow when there are arrows again."
+      "text": "Any companion with a $(item)bow$() or $(item)crossbow$() in the main hand and $(item)arrows$() in the backpack fights at range, keeping distance from the target. If a monster gets close, they run away from it and keep shooting. Their arrows never hit you or your other companions.$(br2)Out of arrows in a fight, they draw the best melee weapon from the backpack. The $(l:epicvanguard:classes/archer)Archer$() goes back to the bow when there are arrows again."
     },
     {
       "type": "patchouli:text",

@@ -13,7 +13,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Starts with a bow (sometimes a crossbow), arrows and a spare sword for when arrows run out.$(li)Draws 20% faster than other companions with a bow.$(li)Leaves the off hand empty: no shield.$(li)Talents: arrows that pierce an extra enemy and a chance to loose a second arrow.$(br2)$(thing)Warcry$(): Arrow Rain. See $(l:epicvanguard:classes/warcries)Warcries$()."
+      "text": "$(li)Starts with a bow (sometimes a crossbow), arrows and a spare sword for when arrows run out.$(li)Draws 20% faster than other companions with a bow.$(li)+20% bow damage (up to 40% with talents).$(li)Leaves the off hand empty: no shield.$(br2)$(thing)Warcry$(): Arrow Rain. See $(l:epicvanguard:classes/warcries)Warcries$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Talents",
+      "text": "Level needed for each one:$(li)$(thing)2$(): Marksmanship, Sharpshooter$(li)$(thing)4$(): Full Quiver, Quick Escape$(li)$(thing)6$(): Frost Arrow$(li)$(thing)8$(): Piercing Arrow$(li)$(thing)10$(): Eagle Eye$(li)$(thing)12$(): Double Shot$(li)$(thing)14$(): Marked Target$(li)$(thing)16$(): Long Shot$(br2)Hover over them in the $(thing)Talents$() tab to see what they do."
     }
   ]
 }

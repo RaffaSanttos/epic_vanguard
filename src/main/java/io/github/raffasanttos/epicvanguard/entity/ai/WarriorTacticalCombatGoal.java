@@ -247,11 +247,8 @@ public class WarriorTacticalCombatGoal extends Goal {
 
                     int spec = warrior.getSpecialization();
                     // Berserker em fúria tem cadência de ataque mais rápida
-                    int baseCd = (spec == WarriorCompanionEntity.SPEC_BERSERKER && warrior.getHealth() < warrior.getMaxHealth() * 0.40F) ? 8 : 12;
-                    if (spec == WarriorCompanionEntity.SPEC_BERSERKER && warrior.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.SPEC_T2)) {
-                        baseCd = Math.max(5, Math.round(baseCd * 0.75F)); // Frenesi
-                    }
-                    attackCooldown = baseCd;
+                    int baseCd = warrior.isEnraged() ? 8 : 12;
+                    attackCooldown = io.github.raffasanttos.epicvanguard.entity.util.WarriorTalents.attackDelay(warrior, baseCd);
 
                     if (comboCount >= maxCombo) {
                         // Fim do combo -> recuo tático de desengajamento

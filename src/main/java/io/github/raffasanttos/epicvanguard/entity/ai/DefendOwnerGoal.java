@@ -46,7 +46,9 @@ public class DefendOwnerGoal extends TargetGoal {
 
         // Guardian Passive Taunt: 70% de chance de forçar o monstro a focar no Guardião
         if (warrior.getSpecialization() == WarriorCompanionEntity.SPEC_GUARDIAN && this.ownerLastHurtBy instanceof Mob attackingMob) {
-            if (warrior.getRandom().nextFloat() < io.github.raffasanttos.epicvanguard.config.EpicVanguardConfig.guardianTauntChance()) {
+            // Talento Provocador: sempre puxa
+            if (warrior.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.PROVOKER)
+                    || warrior.getRandom().nextFloat() < io.github.raffasanttos.epicvanguard.config.EpicVanguardConfig.guardianTauntChance()) {
                 attackingMob.setTarget(warrior);
                 if (warrior.level() instanceof ServerLevel serverLevel) {
                     serverLevel.sendParticles(ParticleTypes.ENCHANTED_HIT, warrior.getX(), warrior.getY() + 1.2D, warrior.getZ(),

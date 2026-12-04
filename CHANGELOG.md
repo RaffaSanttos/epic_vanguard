@@ -1,13 +1,13 @@
 # Changelog — Epic Vanguard
 
-## 1.0.20 (Minecraft 1.20.1, Forge 47.x)
+## 1.0.21 (Minecraft 1.20.1, Forge 47.x)
 
 ### English
 
 **New**
 - **Two new classes:** **Archer** (bow or crossbow, keeps a sword for when arrows run out, warcry "Arrow Rain") and **Standard-bearer** (banner in the off hand, Resistance aura for you and nearby allies, warcry "Rally"). Both spawn in villages and through the Vanguard Point.
 - **Every companion has a class from the start** (Berserker, Guardian, Duelist, Archer or Standard-bearer). There is no plain Warrior and no class choice at level 5 anymore; old plain Warriors become a random class when loaded, keeping level, name and items.
-- **Talents:** new Talents tab with 10 talents. Companions earn 1 talent point every 2 levels.
+- **Skills and Talents:** the **Skills** tab is the same for every companion and unlocks on its own by level (10 skills, up to level 20). The **Talents** tab has 10 talents unique to each class (50 in total), learned with points (1 every 2 levels). Some examples: the Guardian takes part of your damage, the Berserker hits several enemies at once, the Duelist causes bleeding, the Archer marks targets and the Standard-bearer makes companions earn more XP. At level 20 the points buy everything.
 - **Ranged combat:** any companion with a bow or crossbow and arrows in the backpack fights at range. Their arrows never hit you or your other companions.
 - **Equipment wear:** low durability warning in chat, automatic swap when an item breaks, and repair with materials from the backpack while resting at a campfire or at the Vanguard Point.
 - **Mounts:** in Follow stance, companions ride your tamed, saddled horses when you ride, and teleport together with their horse.
@@ -18,6 +18,8 @@
 - New config sections: regeneration, shield and dodge chances, ranged combat, equipment wear, aura radius, mounts, spawns and contract cost.
 
 **Changes**
+- Old saves: general talents are now automatic skills, so the points spent on them come back; class talents become their new equivalent.
+- Fixed: the Standard-bearer dealt more damage than the screen showed.
 - Companion screens: Backpack, Skills and Talents tabs in the same place, and all three screens have the same size.
 - Fixed: right after recruiting, the Monsters button showed ON and could turn hunting on by accident.
 - Item pick-up is simply **on or off** again: on, they pick up everything they walk over, including what you drop for them; off, they pick up nothing. The "useful only" mode was removed (companions that had it now pick up everything).
@@ -27,8 +29,9 @@
 - Coins in the off hand now count when hiring.
 - Fixed: companions in **Guard** hesitated before attacking (aimed, took a few steps, stopped, went back). They now pick enemies up to about 16 blocks from the post (24 with a bow, both configurable: `guard.guardMeleeRadius` / `guard.guardRangedRadius`) and chase them smoothly.
 - Fixed: up close, companions circled the enemy for 1 to 2 seconds before the first hit (looked, stepped, stopped). They now strike right away; the short circling only happens between combos, and they hit back at once when the enemy is attacking them.
+- Fixed: archers and other companions with a bow walked into enemies and died fast. Backing away was a slow side-step (a zombie easily caught up), and with no line of sight they walked straight to the target. Now, when any monster gets close, they run away from it (at running speed, through real paths) and keep shooting; without line of sight they get closer but never right next to the enemy. On Guard they do not run beyond their post's range.
 - Fixed: auto-equip could put a piece of **armor in the main hand** when it was empty (Epic Fight marks armor with a "not a weapon" category, which counted as a weapon). Armor no longer fits the weapon slots.
-- Level 20 now really shortens the warcry cooldown by 20% (50 s → 40 s), as the skill tree promised.
+- Level 20 now really shortens the warcry cooldown, by half (50 s → 25 s).
 - Items of a dead companion now go through Forge's drop event, so grave mods (Gravestone, Corail Tombstone) keep them.
 - New config options: Berserker critical chance/multiplier, Blood Rage threshold/bonus and Guardian taunt chance. The skill tree shows the configured warcry cooldown.
 - Guide book: new pages for the Archer, the Standard-bearer, mounts, wear and repair, bows and crossbows, the death notice, resting at the Vanguard Point and the Guard range.
@@ -41,14 +44,14 @@
 - Fixed: long class names spilled out of their box in the companion screen.
 
 **Notes**
-- Client and server must both be on 1.0.20 (network protocol changed).
+- Client and server must both be on 1.0.21 (network protocol changed).
 
 ### Português
 
 **Novidades**
 - **Duas classes novas:** **Arqueiro** (arco ou besta, guarda uma espada para quando acabam as flechas, grito "Chuva de Flechas") e **Porta-estandarte** (estandarte na mão secundária, aura de Resistência em você e nos aliados próximos, grito "Reagrupar"). As duas aparecem nas vilas e pelo Posto da Vanguarda.
 - **Todo companheiro já nasce com classe** (Berserker, Guardião, Duelista, Arqueiro ou Porta-estandarte). Não existe mais Guerreiro sem classe nem escolha de classe no nível 5; Guerreiros antigos viram uma classe sorteada ao carregar, mantendo nível, nome e itens.
-- **Talentos:** aba nova de Talentos com 10 talentos. O companheiro ganha 1 ponto a cada 2 níveis.
+- **Habilidades e Talentos:** a aba **Habilidades** é igual para todo companheiro e libera sozinha por nível (10 habilidades, até o nível 20). A aba **Talentos** tem 10 talentos únicos de cada classe (50 no total), aprendidos com pontos (1 a cada 2 níveis). Alguns exemplos: o Guardião fica com parte do seu dano, o Berserker acerta vários inimigos de uma vez, o Duelista causa sangramento, o Arqueiro marca alvos e o Porta-estandarte faz os companheiros ganharem mais XP. No nível 20 os pontos compram tudo.
 - **Combate à distância:** qualquer companheiro com arco ou besta e flechas na mochila luta de longe. As flechas nunca acertam você nem seus outros companheiros.
 - **Desgaste de equipamento:** aviso de durabilidade baixa no chat, troca automática quando um item quebra e reparo com materiais da mochila ao descansar numa fogueira ou no Posto da Vanguarda.
 - **Montarias:** na postura Seguir, os companheiros montam nos seus cavalos domados e selados quando você monta, e são teleportados junto com o cavalo.
@@ -59,6 +62,8 @@
 - Seções novas na config: regeneração, chances de escudo e esquiva, combate à distância, desgaste, raio da aura, montarias, spawns e custo do edital.
 
 **Mudanças**
+- Saves antigos: os talentos gerais agora são habilidades automáticas, então os pontos gastos neles voltam; os talentos de classe viram o equivalente novo.
+- Corrigido: o Porta-estandarte causava mais dano do que a tela mostrava.
 - Telas do companheiro: abas Mochila, Habilidades e Talentos no mesmo lugar, e as três telas têm o mesmo tamanho.
 - Corrigido: logo depois de contratar, o botão de Monstros aparecia ligado e podia ligar a caça sem querer.
 - A coleta de itens voltou a ser só **ligada ou desligada**: ligada, pega tudo por onde passa, inclusive o que você joga para ele; desligada, não pega nada. O modo "só úteis" saiu (quem estava nele passa a pegar tudo).
@@ -68,8 +73,9 @@
 - Moedas na mão secundária agora contam na contratação.
 - Corrigido: companheiros de **Guarda** hesitavam antes de atacar (miravam, davam uns passos, paravam, voltavam). Agora escolhem inimigos a até uns 16 blocos do posto (24 com arco, os dois na config: `guard.guardMeleeRadius` / `guard.guardRangedRadius`) e vão até eles sem travar.
 - Corrigido: de perto, os companheiros rodeavam o inimigo por 1 a 2 segundos antes do primeiro golpe (olhavam, davam um passo, paravam). Agora atacam na hora; a volta curta em torno do inimigo só acontece entre um combo e outro, e eles revidam na hora quando o inimigo está batendo neles.
+- Corrigido: arqueiros e outros companheiros com arco iam para cima dos inimigos e morriam rápido. O recuo era um passo de lado lento (o zumbi alcançava fácil) e, sem visão do alvo, eles andavam direto até ele. Agora, quando qualquer monstro chega perto, eles correm para longe (em velocidade de corrida, por caminhos de verdade) e continuam atirando; sem visão, chegam mais perto, mas nunca colam no inimigo. De Guarda, não fogem para fora do raio do posto.
 - Corrigido: o auto-equipar podia colocar uma **armadura na mão principal** quando ela estava vazia (o Epic Fight marca armadura com a categoria "não é arma", que contava como arma). Armadura não entra mais nos slots de arma.
-- O nível 20 agora reduz de verdade a recarga do grito em 20% (50 s → 40 s), como a árvore prometia.
+- O nível 20 agora reduz de verdade a recarga do grito, pela metade (50 s → 25 s).
 - Os itens de um companheiro morto agora passam pelo evento de drops do Forge, então mods de lápide (Gravestone, Corail Tombstone) guardam esses itens.
 - Opções novas na config: chance e multiplicador do crítico do Berserker, limite e bônus da Fúria Sangrenta e chance de provocação do Guardião. A árvore de habilidades mostra a recarga do grito configurada.
 - Livro guia: páginas novas do Arqueiro, do Porta-estandarte, montarias, desgaste e reparo, arco e besta, aviso de morte, descanso no Vanguard Point e alcance da Guarda.
@@ -82,7 +88,7 @@
 - Corrigido: nomes de classe longos saíam da caixa na tela do companheiro.
 
 **Observações**
-- Cliente e servidor precisam estar os dois na 1.0.20 (o protocolo de rede mudou).
+- Cliente e servidor precisam estar os dois na 1.0.21 (o protocolo de rede mudou).
 
 ---
 

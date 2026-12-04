@@ -13,7 +13,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)+15% de velocidade.$(li)$(thing)Esquiva Perfeita$(): 18% de chance de evitar todo o dano de um ataque ou projétil.$(li)Pode rolar para esquivar duas vezes mais que as outras classes.$(br2)$(thing)Grito de guerra$(): Grito da Tempestade, que desestabiliza inimigos próximos e acelera você e o Duelista."
+      "text": "$(li)+15% de velocidade.$(li)$(thing)Esquiva Perfeita$(): 18% de chance de evitar todo o dano de um ataque ou projétil (até 28% com talentos).$(li)Pode rolar para esquivar duas vezes mais que as outras classes.$(br2)$(thing)Grito de guerra$(): Grito da Tempestade, que desestabiliza inimigos próximos e acelera você e o Duelista."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Talentos",
+      "text": "Nível de cada um:$(li)$(thing)2$(): Esquiva Perfeita, Mão Leve$(li)$(thing)4$(): Contra-ataque, Reflexos$(li)$(thing)6$(): Passo Sombrio$(li)$(thing)8$(): Desarmar$(li)$(thing)10$(): Duelo$(li)$(thing)12$(): Ponto Fraco$(li)$(thing)14$(): Corte Profundo$(li)$(thing)16$(): Dança das Lâminas$(br2)Passe o mouse na aba $(thing)Talentos$() para ver o que fazem."
     }
   ]
 }

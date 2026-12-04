@@ -13,7 +13,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Causa 90% do dano da arma (as outras classes causam 75%).$(li)$(thing)Críticos$(): 20% de chance de causar 1,5x de dano.$(li)$(thing)Fúria$(): abaixo de 40% da vida, causa 20% mais dano.$(br2)$(thing)Grito de guerra$(): Grito de Sangue Feroz. Veja $(l:epicvanguard:classes/warcries)Gritos de Guerra$()."
+      "text": "$(li)Causa 90% do dano da arma (as outras classes causam 75%).$(li)$(thing)Críticos$(): 20% de chance de causar 1,5x de dano (até 30% com talentos).$(li)$(thing)Fúria$(): abaixo de 40% da vida, causa 20% mais dano.$(br2)$(thing)Grito de guerra$(): Grito de Sangue Feroz. Veja $(l:epicvanguard:classes/warcries)Gritos de Guerra$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Talentos",
+      "text": "Nível de cada um:$(li)$(thing)2$(): Golpe Crítico, Golpe Brutal$(li)$(thing)4$(): Embalo, Sede de Sangue$(li)$(thing)6$(): Frenesi$(li)$(thing)8$(): Fúria Precoce$(li)$(thing)10$(): Fúria Sangrenta$(li)$(thing)12$(): Golpe Giratório$(li)$(thing)14$(): Executor$(li)$(thing)16$(): Sangue Quente$(br2)Passe o mouse na aba $(thing)Talentos$() para ver o que fazem."
     }
   ]
 }

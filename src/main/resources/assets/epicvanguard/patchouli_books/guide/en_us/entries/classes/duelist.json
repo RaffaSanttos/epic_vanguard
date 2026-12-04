@@ -13,7 +13,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)+15% movement speed.$(li)$(thing)Perfect Dodge$(): 18% chance to avoid all damage from an attack or projectile.$(li)Can dodge-roll twice as often as other classes.$(br2)$(thing)Warcry$(): Storm Cry, which staggers nearby enemies and speeds up you and the Duelist."
+      "text": "$(li)+15% movement speed.$(li)$(thing)Perfect Dodge$(): 18% chance to avoid all damage from an attack or projectile (up to 28% with talents).$(li)Can dodge-roll twice as often as other classes.$(br2)$(thing)Warcry$(): Storm Cry, which staggers nearby enemies and speeds up you and the Duelist."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Talents",
+      "text": "Level needed for each one:$(li)$(thing)2$(): Perfect Dodge, Quick Hand$(li)$(thing)4$(): Riposte, Reflexes$(li)$(thing)6$(): Shadow Step$(li)$(thing)8$(): Disarm$(li)$(thing)10$(): Duel$(li)$(thing)12$(): Weak Spot$(li)$(thing)14$(): Deep Cut$(li)$(thing)16$(): Blade Dance$(br2)Hover over them in the $(thing)Talents$() tab to see what they do."
     }
   ]
 }

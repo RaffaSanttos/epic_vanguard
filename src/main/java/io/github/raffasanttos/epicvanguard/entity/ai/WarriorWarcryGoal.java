@@ -21,7 +21,7 @@ public class WarriorWarcryGoal extends Goal {
     @Override
     public boolean canUse() {
         if (warrior.isTalking() || warrior.isInventoryOpen() || !warrior.isAlive() || warrior.isEmergencyRetreating()) return false;
-        if (warrior.getWarriorLevel() < 5) return false;
+        if (!warrior.hasSkill(io.github.raffasanttos.epicvanguard.entity.WarriorSkill.WARCRY)) return false;
         if (warrior.getWarcryCooldown() > 0) return false;
 
         LivingEntity target = warrior.getTarget();

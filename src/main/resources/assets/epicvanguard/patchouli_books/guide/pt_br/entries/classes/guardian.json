@@ -13,7 +13,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)+30% de vida máxima.$(li)+6 de armadura natural e +2 de resistência de armadura.$(li)40% de resistência a empurrão.$(li)Combina com um escudo, que para ataques de criaturas (não queda, fogo ou lava).$(br2)$(thing)Grito de guerra$(): Rugido do Bastião, que puxa todos os monstros próximos para o Guardião."
+      "text": "$(li)+30% de vida máxima.$(li)+6 de armadura natural e +2 de resistência de armadura.$(li)40% de resistência a empurrão.$(li)Recebe 5% menos dano de golpes (até 15% com talentos).$(li)Combina com um escudo, que para ataques de criaturas (não queda, fogo ou lava).$(br2)$(thing)Grito de guerra$(): Rugido do Bastião, que puxa todos os monstros próximos para o Guardião."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Talentos",
+      "text": "Nível de cada um:$(li)$(thing)2$(): Casca Grossa, Provocador$(li)$(thing)4$(): Muralha, Pé Firme$(li)$(thing)6$(): Espinhos$(li)$(thing)8$(): Golpe de Escudo$(li)$(thing)10$(): Guarda-costas$(li)$(thing)12$(): Rugido Rápido$(li)$(thing)14$(): Último Bastião$(li)$(thing)16$(): Sentinela$(br2)Passe o mouse na aba $(thing)Talentos$() para ver o que fazem."
     }
   ]
 }

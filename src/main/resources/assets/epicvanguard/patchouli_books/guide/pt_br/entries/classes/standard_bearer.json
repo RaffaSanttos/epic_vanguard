@@ -13,7 +13,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Com um $(item)estandarte$() na mão secundária, dá $(thing)Resistência I$() a você, a ele mesmo e aos seus companheiros a até 8 blocos.$(li)Sem estandarte não há aura: deixe um na mochila.$(li)Talentos: aura maior (+4 blocos) e Velocidade I na aura.$(br2)$(thing)Grito de guerra$(): Reagrupar. Veja $(l:epicvanguard:classes/warcries)Gritos de Guerra$()."
+      "text": "$(li)Com um $(item)estandarte$() na mão secundária, dá $(thing)Resistência I$() a você, a ele mesmo e aos seus companheiros a até 8 blocos (mais com talentos).$(li)Sem estandarte não há aura: deixe um na mochila.$(br2)$(thing)Grito de guerra$(): Reagrupar. Veja $(l:epicvanguard:classes/warcries)Gritos de Guerra$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Talentos",
+      "text": "Nível de cada um:$(li)$(thing)2$(): Estandarte Alto, Voz de Comando$(li)$(thing)4$(): Marcha, Aprendizado$(li)$(thing)6$(): Moral Alta$(li)$(thing)8$(): Coragem$(li)$(thing)10$(): Inspiração$(li)$(thing)12$(): Toque de Reunir$(li)$(thing)14$(): Estandarte Fincado$(li)$(thing)16$(): Último Reduto$(br2)Passe o mouse na aba $(thing)Talentos$() para ver o que fazem."
     }
   ]
 }

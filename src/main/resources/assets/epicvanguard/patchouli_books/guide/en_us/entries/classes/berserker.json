@@ -13,7 +13,12 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Deals 90% of the weapon damage (other classes deal 75%).$(li)$(thing)Critical hits$(): 20% chance to deal 1.5x damage.$(li)$(thing)Fury$(): below 40% health, deals 20% more damage.$(br2)$(thing)Warcry$(): Fierce Blood Cry. See $(l:epicvanguard:classes/warcries)Warcries$()."
+      "text": "$(li)Deals 90% of the weapon damage (other classes deal 75%).$(li)$(thing)Critical hits$(): 20% chance to deal 1.5x damage (up to 30% with talents).$(li)$(thing)Fury$(): below 40% health, deals 20% more damage.$(br2)$(thing)Warcry$(): Fierce Blood Cry. See $(l:epicvanguard:classes/warcries)Warcries$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Talents",
+      "text": "Level needed for each one:$(li)$(thing)2$(): Critical Hit, Brutal Blow$(li)$(thing)4$(): Momentum, Bloodthirst$(li)$(thing)6$(): Frenzy$(li)$(thing)8$(): Early Rage$(li)$(thing)10$(): Blood Rage$(li)$(thing)12$(): Whirling Blow$(li)$(thing)14$(): Executioner$(li)$(thing)16$(): Hot Blood$(br2)Hover over them in the $(thing)Talents$() tab to see what they do."
     }
   ]
 }

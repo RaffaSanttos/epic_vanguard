@@ -142,13 +142,13 @@ public class HeroicInterveneGoal extends Goal {
                 Vec3 knockbackDir = currentAttacker.position().subtract(ownerPos).multiply(1.0, 0.0, 1.0).normalize().scale(0.8D);
                 currentAttacker.setDeltaMovement(knockbackDir.x, 0.25D, knockbackDir.z);
 
-                attackCooldown = 12;
+                attackCooldown = io.github.raffasanttos.epicvanguard.entity.util.WarriorTalents.attackDelay(warrior, 12);
             }
         } else {
             if (distToAttackerSq <= reachSqr && attackCooldown <= 0) {
                 warrior.swing(InteractionHand.MAIN_HAND);
                 warrior.doHurtTarget(currentAttacker);
-                attackCooldown = 10;
+                attackCooldown = io.github.raffasanttos.epicvanguard.entity.util.WarriorTalents.attackDelay(warrior, 10);
             }
         }
     }

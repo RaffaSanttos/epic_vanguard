@@ -3,6 +3,7 @@ package io.github.raffasanttos.epicvanguard.gametest;
 import io.github.raffasanttos.epicvanguard.EpicVanguardMod;
 import io.github.raffasanttos.epicvanguard.entity.WarriorCompanionEntity;
 import io.github.raffasanttos.epicvanguard.entity.WarriorPerk;
+import io.github.raffasanttos.epicvanguard.entity.WarriorSkill;
 import io.github.raffasanttos.epicvanguard.entity.util.WarriorEquipmentWear;
 import io.github.raffasanttos.epicvanguard.entity.util.WarriorMountHelper;
 import io.github.raffasanttos.epicvanguard.entity.util.WarriorRangedHelper;
@@ -60,36 +61,43 @@ public class FeatureTests {
 
     @GameTest(template = PLATFORM)
     public static void perksApplyAndPersist(GameTestHelper helper) {
-        WarriorCompanionEntity w = spawn(helper, ModEntityTypes.WARRIOR_COMPANION.get(), 0, 0);
-        w.setWarriorLevel(20);
+        WarriorCompanionEntity w = spawn(helper, ModEntityTypes.GUARDIAN_COMPANION.get(), 0, 0);
         float before = w.getMaxHealth();
+        w.setWarriorLevel(2);
+        check(helper, w.getMaxHealth() >= before + 4.0F, "nível 2 deveria liberar Vitalidade (+4) para qualquer classe");
+        check(helper, !w.hasSkill(WarriorSkill.POTIONS), "poções só no nível 3");
+
+        w.setWarriorLevel(20);
         check(helper, w.getSkillPoints() == 10, "nível 20 deveria dar 10 pontos, deu " + w.getSkillPoints());
-        check(helper, w.unlockPerk(WarriorPerk.VITALITY), "Vitalidade deveria desbloquear");
-        check(helper, Math.abs(w.getMaxHealth() - (before + 4.0F)) < 0.01F, "Vitalidade deveria dar +4 de vida máxima");
-        check(helper, w.unlockPerk(WarriorPerk.IRON_SKIN), "Pele de Ferro deveria desbloquear depois de Vitalidade");
+        check(helper, w.unlockPerk(WarriorPerk.WALL) && !w.unlockPerk(WarriorPerk.WALL), "cada talento só pode ser comprado uma vez");
+        check(helper, w.unlockPerk(WarriorPerk.SENTINEL), "o último talento deveria ser comprado");
 
         CompoundTag tag = new CompoundTag();
         w.saveWithoutId(tag);
-        WarriorCompanionEntity copy = ModEntityTypes.WARRIOR_COMPANION.get().create(helper.getLevel());
+        WarriorCompanionEntity copy = ModEntityTypes.GUARDIAN_COMPANION.get().create(helper.getLevel());
         check(helper, copy != null, "não criou a cópia");
         copy.load(tag);
-        check(helper, copy.hasPerk(WarriorPerk.VITALITY) && copy.hasPerk(WarriorPerk.IRON_SKIN), "talentos não sobreviveram ao NBT");
+        check(helper, copy.hasPerk(WarriorPerk.WALL) && copy.hasPerk(WarriorPerk.SENTINEL) && !copy.hasPerk(WarriorPerk.THORNS),
+                "talentos não sobreviveram ao NBT");
         check(helper, copy.getSkillPoints() == 8, "pontos depois do NBT deveriam ser 8");
-        check(helper, Math.abs(copy.getMaxHealth() - w.getMaxHealth()) < 0.01F, "vida máxima diferente depois do NBT");
+
+        // Save antigo: Vitalidade (bit 0) volta como ponto; o talento de classe (bit 6) vira o equivalente
+        tag.remove("ClassTalents");
+        tag.putInt("Perks", 1 | (1 << 6));
+        copy.load(tag);
+        check(helper, copy.hasPerk(WarriorPerk.WALL) && copy.getSkillPoints() == 9, "talentos do save antigo não foram convertidos");
         helper.succeed();
     }
 
     @GameTest(template = PLATFORM)
     public static void perksRespectRequirements(GameTestHelper helper) {
-        WarriorCompanionEntity w = spawn(helper, ModEntityTypes.WARRIOR_COMPANION.get(), 0, 0);
+        WarriorCompanionEntity w = spawn(helper, ModEntityTypes.GUARDIAN_COMPANION.get(), 0, 0);
         w.setWarriorLevel(4); // 2 pontos
-        check(helper, w.getPerkLockReason(WarriorPerk.IRON_SKIN) != null, "Pele de Ferro sem Vitalidade deveria estar bloqueada");
-        check(helper, !w.unlockPerk(WarriorPerk.MARKSMAN), "Atirador exige nível 6");
-        check(helper, w.unlockPerk(WarriorPerk.VITALITY), "Vitalidade deveria desbloquear");
-        check(helper, w.unlockPerk(WarriorPerk.FIELD_MEDIC), "Médico de Campo deveria desbloquear");
+        check(helper, !w.unlockPerk(WarriorPerk.THORNS), "Espinhos exige nível 6");
+        check(helper, !w.unlockPerk(WarriorPerk.CRITICAL_HIT), "talento de outra classe não deveria ser comprado");
+        check(helper, w.unlockPerk(WarriorPerk.THICK_SKIN) && w.unlockPerk(WarriorPerk.WALL), "os dois deveriam desbloquear");
         check(helper, w.getSkillPoints() == 0, "deveria ter gasto os 2 pontos");
-        check(helper, !w.unlockPerk(WarriorPerk.IRON_SKIN), "sem pontos não deveria desbloquear");
-        check(helper, !w.unlockPerk(WarriorPerk.VITALITY), "não deveria desbloquear duas vezes");
+        check(helper, !w.unlockPerk(WarriorPerk.PROVOKER), "sem pontos não compra");
         helper.succeed();
     }
 
@@ -99,8 +107,7 @@ public class FeatureTests {
         WarriorCompanionEntity w = spawn(helper, ModEntityTypes.WARRIOR_COMPANION.get(), 1, 0);
         recruit(w, owner);
         w.setWarriorLevel(16);
-        w.unlockPerk(WarriorPerk.FIELD_MEDIC);
-        check(helper, w.unlockPerk(WarriorPerk.SECOND_WIND), "Segundo Fôlego deveria desbloquear");
+        check(helper, w.hasSkill(WarriorSkill.SECOND_WIND), "Segundo Fôlego deveria estar liberado");
         w.getWarriorInventory().setItem(WarriorInventory.SLOT_BACKPACK_START, new ItemStack(Items.DIAMOND));
 
         w.hurt(w.damageSources().generic(), 1000.0F);

@@ -20,7 +20,7 @@ public class Messages {
      * Versão do protocolo de rede. Cliente e servidor precisam ter a mesma; aumente sempre que
      * um pacote mudar de formato ou for adicionado/removido.
      */
-    private static final String PROTOCOL_VERSION = "7"; // 5: talentos e fim da escolha de classe; 6: coleta e PacketOpenWarriorGUI só com o id; 7: tela Minha Companhia
+    private static final String PROTOCOL_VERSION = "8"; // 5: talentos e fim da escolha de classe; 6: coleta e PacketOpenWarriorGUI só com o id; 7: tela Minha Companhia; 8: talentos por classe com graus
 
     private static SimpleChannel INSTANCE;
     private static int packetId = 0;

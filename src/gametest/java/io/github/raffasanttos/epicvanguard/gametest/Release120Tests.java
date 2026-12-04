@@ -175,7 +175,7 @@ public class Release120Tests {
         int base = w.getWarcryCooldownTotal();
         w.setWarriorLevel(20);
         int at20 = w.getWarcryCooldownTotal();
-        check(helper, at20 == Math.max(100, (int) (base * 0.80D)), "nível 20 deveria reduzir o grito em 20%: " + base + " -> " + at20);
+        check(helper, at20 == Math.max(100, (int) (base * 0.50D)), "nível 20 deveria cortar a recarga do grito pela metade: " + base + " -> " + at20);
         helper.succeed();
     }
 

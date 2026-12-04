@@ -11,12 +11,17 @@
     {
       "type": "patchouli:text",
       "title": "Per Level",
-      "text": "Every level adds:$(li)+1.5 max health$(li)+0.25 base damage$(li)+0.5 natural armor$(li)a little armor toughness and speed$(br2)From $(thing)level 5$() they unlock their class $(l:epicvanguard:classes/warcries)warcry$(). At $(thing)level 20$() the warcry recharges 20% faster."
+      "text": "Every level adds:$(li)+1.5 max health$(li)+0.25 base damage$(li)+0.5 natural armor$(li)a little armor toughness and speed$(br2)From $(thing)level 5$() they unlock their class $(l:epicvanguard:classes/warcries)warcry$()."
     },
     {
       "type": "patchouli:text",
       "title": "Classes",
-      "text": "Every companion already has a class when you meet them: $(l:epicvanguard:classes/berserker)Berserker$(), $(l:epicvanguard:classes/guardian)Guardian$(), $(l:epicvanguard:classes/duelist)Duelist$(), $(l:epicvanguard:classes/archer)Archer$() or $(l:epicvanguard:classes/standard_bearer)Standard-bearer$(). The class never changes.$(br2)Level, XP and gear grow with them; talent points (1 every 2 levels) go in the $(thing)Talents$() tab."
+      "text": "Every companion already has a class when you meet them: $(l:epicvanguard:classes/berserker)Berserker$(), $(l:epicvanguard:classes/guardian)Guardian$(), $(l:epicvanguard:classes/duelist)Duelist$(), $(l:epicvanguard:classes/archer)Archer$() or $(l:epicvanguard:classes/standard_bearer)Standard-bearer$(). The class never changes.$(br2)Level, XP and gear grow with them; talent points (1 every 2 levels) buy talents that only their class has. There are 10 for each class, and at level 20 the points buy them all."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Skills",
+      "text": "Every companion unlocks these on their own:$(li)$(thing)2$(): +4 health$(li)$(thing)3$(): drinks potions$(li)$(thing)4$(): +2 armor$(li)$(thing)5$(): warcry$(li)$(thing)6$(): gear lasts longer$(li)$(thing)8$(): +8% speed$(li)$(thing)10$(): heals 50% more$(li)$(thing)15$(): survives a lethal blow$(li)$(thing)20$(): stronger warcry"
     }
   ]
 }

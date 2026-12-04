@@ -49,7 +49,7 @@ public class PacketUnlockPerk {
             if (warrior.unlockPerk(perk)) {
                 player.serverLevel().playSound(null, warrior.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.3F);
                 player.displayClientMessage(Component.translatable("epicvanguard.perk.unlocked",
-                        warrior.getWarriorName(), perk.getName(warrior.getSpecialization())).withStyle(ChatFormatting.GOLD), true);
+                        warrior.getWarriorName(), perk.getName()).withStyle(ChatFormatting.GOLD), true);
             }
         });
         context.setPacketHandled(true);

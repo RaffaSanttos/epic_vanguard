@@ -3,70 +3,68 @@ package io.github.raffasanttos.epicvanguard.entity;
 import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Locale;
 
 /**
- * Talentos da árvore de habilidades. O guerreiro ganha 1 ponto a cada 2 níveis (10 no nível 20)
- * e cada talento custa 1 ponto. Os desbloqueados ficam num bitmask sincronizado ({@code Perks} no NBT).
+ * Talentos: 10 por classe, 1 ponto cada, só para aquela classe. O guerreiro ganha 1 ponto a cada 2 níveis, então no
+ * nível 20 os 10 pontos compram todos. Os efeitos ficam em
+ * {@link io.github.raffasanttos.epicvanguard.entity.util.WarriorTalents}.
  *
- * <p>Os talentos {@link #SPEC_T1} e {@link #SPEC_T2} mudam de efeito conforme a especialização;
- * por isso o nome e a descrição vêm de chaves {@code epicvanguard.perk.<id>.<spec>.*}.</p>
- *
- * <p>NÃO mude a ordem/IDs: o bit de cada talento é salvo no mundo.</p>
+ * <p>NÃO mude a ordem: cada grupo de 10 é uma classe (na ordem de {@code SPEC_*}) e a posição dentro do grupo é o bit
+ * salvo no mundo ({@code ClassTalents}) e define o nível exigido ({@link #LEVELS}).</p>
  */
 public enum WarriorPerk {
-    VITALITY(0, "vitality", 2, null, false),
-    FIELD_MEDIC(1, "field_medic", 4, null, false),
-    IRON_SKIN(2, "iron_skin", 4, VITALITY, false),
-    MARKSMAN(3, "marksman", 6, null, false),
-    CAREFUL_GEAR(4, "careful_gear", 6, null, false),
-    SWIFT_FEET(5, "swift_feet", 8, null, false),
-    SPEC_T1(6, "spec_t1", 10, null, true),
-    SPEC_T2(7, "spec_t2", 14, SPEC_T1, true),
-    SECOND_WIND(8, "second_wind", 16, FIELD_MEDIC, false),
-    LEGEND(9, "legend", 20, SPEC_T2, false);
+    // Berserker
+    CRITICAL_HIT, BRUTAL_BLOW, MOMENTUM, BLOODTHIRST, FRENZY,
+    EARLY_RAGE, BLOOD_RAGE, WHIRLING_BLOW, EXECUTIONER, HOT_BLOOD,
+    // Guardião
+    THICK_SKIN, PROVOKER, WALL, FIRM_FOOTING, THORNS,
+    SHIELD_BASH, BODYGUARD, QUICK_ROAR, LAST_BASTION, SENTINEL,
+    // Duelista
+    PERFECT_DODGE, QUICK_HAND, RIPOSTE, REFLEXES, SHADOW_STEP,
+    DISARM, DUEL, WEAK_SPOT, DEEP_CUT, BLADE_DANCE,
+    // Arqueiro
+    MARKSMANSHIP, SHARPSHOOTER, FULL_QUIVER, QUICK_ESCAPE, FROST_ARROW,
+    PIERCING_ARROW, EAGLE_EYE, DOUBLE_SHOT, MARKED_TARGET, LONG_SHOT,
+    // Porta-estandarte
+    HIGH_BANNER, COMMANDING_VOICE, MARCH, LEARNING, HIGH_MORALE,
+    COURAGE, INSPIRATION, RALLY_CALL, PLANTED_BANNER, LAST_STAND;
 
+    public static final int PER_CLASS = 10;
     /** Níveis por ponto de talento. */
     public static final int LEVELS_PER_POINT = 2;
+    private static final int[] LEVELS = {2, 2, 4, 4, 6, 8, 10, 12, 14, 16};
 
-    private final int bit;
-    private final String id;
-    private final int requiredLevel;
-    @Nullable
-    private final WarriorPerk prerequisite;
-    private final boolean specSpecific;
-
-    WarriorPerk(int bit, String id, int requiredLevel, @Nullable WarriorPerk prerequisite, boolean specSpecific) {
-        this.bit = bit;
-        this.id = id;
-        this.requiredLevel = requiredLevel;
-        this.prerequisite = prerequisite;
-        this.specSpecific = specSpecific;
+    public int getSpecialization() {
+        return ordinal() / PER_CLASS + 1;
     }
 
-    public int mask() { return 1 << bit; }
-    public String getId() { return id; }
-    public int getRequiredLevel() { return requiredLevel; }
-    @Nullable public WarriorPerk getPrerequisite() { return prerequisite; }
-
-    private String keyBase(int specialization) {
-        if (!specSpecific) return "epicvanguard.perk." + id;
-        String spec = switch (specialization) {
-            case WarriorCompanionEntity.SPEC_BERSERKER -> "berserker";
-            case WarriorCompanionEntity.SPEC_GUARDIAN -> "guardian";
-            case WarriorCompanionEntity.SPEC_DUELIST -> "duelist";
-            case WarriorCompanionEntity.SPEC_ARCHER -> "archer";
-            case WarriorCompanionEntity.SPEC_STANDARD_BEARER -> "standard_bearer";
-            default -> "warrior";
-        };
-        return "epicvanguard.perk." + id + "." + spec;
+    public int getRequiredLevel() {
+        return LEVELS[ordinal() % PER_CLASS];
     }
 
-    public Component getName(int specialization) {
-        return Component.translatable(keyBase(specialization) + ".name");
+    /** Bit deste talento na máscara da classe. */
+    public int bit() {
+        return 1 << (ordinal() % PER_CLASS);
     }
 
-    public Component getDescription(int specialization) {
-        return Component.translatable(keyBase(specialization) + ".desc");
+    private String key() {
+        return "epicvanguard.perk." + name().toLowerCase(Locale.ROOT);
+    }
+
+    public Component getName() {
+        return Component.translatable(key() + ".name");
+    }
+
+    public Component getDescription() {
+        return Component.translatable(key() + ".desc");
+    }
+
+    /** Os 10 talentos da classe (lista vazia se não houver classe). */
+    public static List<WarriorPerk> forSpec(int specialization) {
+        if (specialization < 1 || specialization * PER_CLASS > values().length) return List.of();
+        return List.of(values()).subList((specialization - 1) * PER_CLASS, specialization * PER_CLASS);
     }
 
     @Nullable
@@ -80,10 +78,29 @@ public enum WarriorPerk {
         return Math.max(0, level / LEVELS_PER_POINT);
     }
 
-    /** Remove bits desconhecidos (ex.: de uma versão futura) e limita ao que cabe. */
+    /** Descarta bits desconhecidos (ex.: de uma versão futura). */
     public static int sanitize(int mask) {
-        int valid = 0;
-        for (WarriorPerk perk : values()) valid |= perk.mask();
-        return mask & valid;
+        return mask & ((1 << PER_CLASS) - 1);
+    }
+
+    /**
+     * Saves antigos ({@code Perks}): os talentos de classe viram o equivalente de hoje. Os gerais agora são habilidades
+     * automáticas, então os pontos gastos neles voltam.
+     */
+    public static int fromLegacy(int mask, int specialization) {
+        WarriorPerk first, second;
+        switch (specialization) {
+            case WarriorCompanionEntity.SPEC_BERSERKER -> { first = BLOODTHIRST; second = FRENZY; }
+            case WarriorCompanionEntity.SPEC_GUARDIAN -> { first = WALL; second = QUICK_ROAR; }
+            case WarriorCompanionEntity.SPEC_DUELIST -> { first = RIPOSTE; second = SHADOW_STEP; }
+            case WarriorCompanionEntity.SPEC_ARCHER -> { first = PIERCING_ARROW; second = DOUBLE_SHOT; }
+            case WarriorCompanionEntity.SPEC_STANDARD_BEARER -> { first = HIGH_BANNER; second = MARCH; }
+            default -> { return 0; }
+        }
+        int data = 0;
+        if ((mask & (1 << 6)) != 0) data |= first.bit();
+        if ((mask & (1 << 7)) != 0) data |= second.bit();
+        if ((mask & (1 << 3)) != 0 && specialization == WarriorCompanionEntity.SPEC_ARCHER) data |= SHARPSHOOTER.bit();
+        return data;
     }
 }

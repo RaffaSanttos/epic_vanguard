@@ -31,6 +31,7 @@ Na primeira vez o Gradle baixa o Epic Fight pelo CurseMaven (não precisa mais d
 | `SecurityTests` | Pacotes de quem não é dono são recusados; só o dono mantém o inventário aberto; criativo sem OP não renomeia guerreiro alheio; cobrança de moedas; resgate de prisioneiro com comida |
 | `FixesTests` | Save antigo não duplica equipamento; armadura gasta ao levar dano; criativo não mexe nas moedas dos outros no Posto; migração do save `grimal_companions` |
 | `FeatureTests` | Talentos aplicam e persistem no NBT; requisitos de nível/pré-requisito/pontos; Segundo Fôlego cancela a morte sem esvaziar a mochila; arma quebrada trocada pela melhor da mochila; aviso de durabilidade baixa uma vez; reparo em descanso com material da mochila; flecha do guerreiro não fere aliado; Arqueiro começa com arco e flechas e troca para a espada sem flechas; aura do Porta-estandarte só para aliados; montaria só no cavalo domado e selado do dono |
+| `TalentTests` | Cada classe compra só os seus 10 talentos; redução de dano, Espinhos, Golpe de Escudo, Último Bastião e Guarda-costas do Guardião; fúria e Golpe Giratório do Berserker; Dança das Lâminas do Duelista; alvo marcado e flecha gelada do Arqueiro; aura do Porta-estandarte |
 | `LogicTests` | Curva de XP; subir de nível e limite 20; palavras do `/friendlyfire` em inglês e português; chaves iguais em `en_us`/`pt_br`; livro e receita só com o Patchouli |
 
 ## Arquivos
@@ -45,8 +46,12 @@ Na primeira vez o Gradle baixa o Epic Fight pelo CurseMaven (não precisa mais d
 ### Checklist dos recursos novos (porte de 23/11/2026)
 
 - [ ] Config `config/epicvanguard-common.toml`: seções novas aparecem (companions, combat, ranged, equipment, specializations, mounts, spawning) e mudar valores tem efeito.
-- [ ] Aba **Talentos** na árvore: pontos (1 a cada 2 níveis), clique desbloqueia, tooltip com requisito; Vitalidade aumenta a vida.
+- [ ] Aba **Talentos**: 10 talentos da classe em 2 colunas; clicar em "+ Aprender" gasta 1 ponto; nenhum nome cortado em nenhuma classe; o efeito aparece ao passar o mouse.
+- [ ] Guardião com **Guarda-costas** perto de você: um zumbi bate em você e o Guardião também perde um pouco de vida.
+- [ ] Arqueiro com **Olho de Águia** atira de mais longe; com **Alvo Marcado**, o inimigo atingido brilha.
+- [ ] Berserker com **Golpe Giratório** no meio de vacas ou aldeões: só os monstros se machucam.
 - [ ] Não existe mais guerreiro sem classe: todo guerreiro nasce com uma das 5 classes; um Guerreiro base antigo (save antigo, ovo antigo, `/summon`) vira uma classe sorteada ao carregar, mantendo nível, nome e itens. Não há mais escolha de classe no nível 5.
+- [ ] Aba **Habilidades**: as mesmas 10 em todas as classes, verdes até o nível atual; o rodapé aparece inteiro.
 - [ ] Mochila, Habilidades e Talentos: as 3 abas aparecem nas duas telas, no mesmo lugar, e a tela não muda de tamanho ao trocar de aba.
 - [ ] Logo depois de contratar, o botão de monstros (⚔) aparece **desligado** e continua desligado ao mexer nos outros botões.
 - [ ] Com a coleta (✋) ligada, ele pega também os itens que você joga.
@@ -58,6 +63,7 @@ Na primeira vez o Gradle baixa o Epic Fight pelo CurseMaven (não precisa mais d
 - [ ] Contratar com as moedas só na mão secundária.
 - [ ] Guarda: com um zumbi a ~12 blocos do posto ele vai direto atacar, sem parar no meio; com um zumbi a ~25 blocos ele não sai do posto.
 - [ ] Combate de perto: quando um zumbi chega colado, o companheiro bate na hora (sem rodear antes do primeiro golpe).
+- [ ] Arqueiro: com 2 ou 3 zumbis vindo, ele corre para longe quando chegam a ~8 blocos e continua atirando; não vai para cima deles enquanto tem flechas. De Guarda, não foge para fora do raio do posto.
 - [ ] Auto-equipar com a mão principal vazia e armadura na mochila: a armadura não vai para a mão.
 - [ ] Livro: páginas do Arqueiro, Porta-estandarte, Montarias, Desgaste e Reparo, Arco e Besta e Descanso aparecem e o texto cabe na página.
 - [ ] Tecla J abre a Minha Companhia com todos os companheiros (inclusive um deixado de Guarda longe, que aparece como "longe").

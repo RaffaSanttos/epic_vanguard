@@ -55,12 +55,10 @@ public final class WarriorRangedHelper {
         return -1;
     }
 
-    /** Ticks puxando antes de atirar (arco 20, besta 25; talento Atirador: -25%). */
+    /** Ticks puxando antes de atirar (arco 20, besta 25; talento Atirador: -30%). */
     public static int getDrawTicks(WarriorCompanionEntity warrior) {
         int base = warrior.getMainHandItem().getItem() instanceof CrossbowItem ? 25 : 20;
-        if (warrior.hasPerk(WarriorPerk.MARKSMAN)) {
-            base = Math.round(base * 0.75F);
-        }
+        if (warrior.hasPerk(WarriorPerk.SHARPSHOOTER)) base = Math.round(base * 0.70F);
         if (warrior.getSpecialization() == WarriorCompanionEntity.SPEC_ARCHER) {
             base = Math.round(base * 0.80F);
         }
@@ -125,8 +123,8 @@ public final class WarriorRangedHelper {
 
     public static void shootAt(WarriorCompanionEntity warrior, LivingEntity target, float power) {
         shootAt(warrior, target, power, true);
-        // Arqueiro com Tiro Duplo: 25% de chance de uma segunda flecha (não gasta munição)
-        if (isArcher(warrior) && warrior.hasPerk(WarriorPerk.SPEC_T2) && warrior.getRandom().nextFloat() < 0.25F) {
+        // Arqueiro com Tiro Duplo: 30% de chance de uma segunda flecha (não gasta munição)
+        if (warrior.hasPerk(WarriorPerk.DOUBLE_SHOT) && warrior.getRandom().nextFloat() < 0.30F) {
             shootAt(warrior, target, power, false);
         }
     }
@@ -161,8 +159,7 @@ public final class WarriorRangedHelper {
         // Dano: base vanilla da flecha * config * talento, + Força (Power) do arco
         double damage = arrow.getBaseDamage() * EpicVanguardConfig.rangedDamageMultiplier();
         if (crossbow) damage *= 1.25D;
-        if (warrior.hasPerk(WarriorPerk.MARKSMAN)) damage *= 1.25D;
-        if (isArcher(warrior)) damage *= 1.20D;
+        damage *= WarriorTalents.rangedMultiplier(warrior);
         int powerLvl = weapon.getEnchantmentLevel(Enchantments.POWER_ARROWS);
         if (powerLvl > 0) damage += powerLvl * 0.5D + 0.5D;
         arrow.setBaseDamage(damage);
@@ -170,11 +167,12 @@ public final class WarriorRangedHelper {
         if (punch > 0) arrow.setKnockback(punch);
         if (weapon.getEnchantmentLevel(Enchantments.FLAMING_ARROWS) > 0) arrow.setSecondsOnFire(100);
         int pierce = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.PIERCING, weapon);
-        if (isArcher(warrior) && warrior.hasPerk(WarriorPerk.SPEC_T1)) pierce++; // Flecha Perfurante
+        if (warrior.hasPerk(WarriorPerk.PIERCING_ARROW)) pierce += 2;
         if (pierce > 0) arrow.setPierceLevel((byte) pierce);
 
-        // Flecha gasta pode ser recolhida; a "infinita" não
-        if (arrowSlot != -1 && !infinite) {
+        // Flecha gasta pode ser recolhida; a "infinita" e a poupada (Aljava Cheia) não
+        boolean saved = warrior.hasPerk(WarriorPerk.FULL_QUIVER) && warrior.getRandom().nextFloat() < 0.30F;
+        if (arrowSlot != -1 && !infinite && !saved) {
             ammo.shrink(1);
             warrior.getWarriorInventory().setChanged();
             arrow.pickup = AbstractArrow.Pickup.ALLOWED;

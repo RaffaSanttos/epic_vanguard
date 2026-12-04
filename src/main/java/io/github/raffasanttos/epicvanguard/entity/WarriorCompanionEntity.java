@@ -15,6 +15,7 @@ import io.github.raffasanttos.epicvanguard.entity.util.WarriorCombatHelper;
 import io.github.raffasanttos.epicvanguard.entity.util.WarriorHealingHelper;
 import io.github.raffasanttos.epicvanguard.entity.util.WarriorInteraction;
 import io.github.raffasanttos.epicvanguard.entity.util.WarriorTeleport;
+import io.github.raffasanttos.epicvanguard.entity.util.WarriorTalents;
 import io.github.raffasanttos.epicvanguard.entity.util.WarriorThreatSensor;
 import io.github.raffasanttos.epicvanguard.entity.util.WarriorWarcry;
 import io.github.raffasanttos.epicvanguard.entity.util.WarriorProgression;
@@ -200,6 +201,13 @@ public class WarriorCompanionEntity extends PathfinderMob {
     private UUID mountUUID = null;
     /** Duelista com Contra-ataque: próximo golpe depois de uma esquiva causa +50%. */
     private boolean counterReady = false;
+    /** Dança das Lâminas (Duelista): golpes seguidos no mesmo inimigo. */
+    private int danceTargetId = -1;
+    private int danceHits = 0;
+    /** Último Bastião (Guardião): quando pode ativar de novo (tempo do mundo). */
+    private long bastionReadyAt = 0L;
+    /** Guarda-costas (Guardião): recebendo parte do dano do dono agora. */
+    private boolean bodyguarding = false;
 
     public static final int SECOND_WIND_COOLDOWN_TICKS = 6000; // 5 minutos
 
@@ -218,13 +226,58 @@ public class WarriorCompanionEntity extends PathfinderMob {
         return WarriorPerk.sanitize(this.entityData.get(PERKS));
     }
 
-    public void setPerks(int mask) {
-        this.entityData.set(PERKS, WarriorPerk.sanitize(mask));
+    public void setPerks(int data) {
+        this.entityData.set(PERKS, WarriorPerk.sanitize(data));
         recalculateAttributes();
     }
 
+    /** Tem este talento? Só conta se for da classe dele. */
     public boolean hasPerk(WarriorPerk perk) {
-        return (getPerks() & perk.mask()) != 0;
+        return getSpecialization() == perk.getSpecialization() && (getPerks() & perk.bit()) != 0;
+    }
+
+    /** Berserker em fúria: pouca vida (config, +20% com Fúria Precoce). Config em 0 desliga. */
+    public boolean isEnraged() {
+        if (getSpecialization() != SPEC_BERSERKER) return false;
+        float threshold = EpicVanguardConfig.berserkerRageThreshold();
+        if (threshold <= 0.0F) return false;
+        if (hasPerk(WarriorPerk.EARLY_RAGE)) threshold += 0.20F;
+        return this.getHealth() < this.getMaxHealth() * threshold;
+    }
+
+    /** Golpes seguidos já dados neste alvo (até 5). */
+    public int getDanceHits(Entity target) {
+        return target.getId() == danceTargetId ? danceHits : 0;
+    }
+
+    public void countDanceHit(Entity target) {
+        danceHits = Math.min(5, getDanceHits(target) + 1);
+        danceTargetId = target.getId();
+    }
+
+    /** Começa a recarga do Último Bastião (1 min); {@code false} se ainda está recarregando. */
+    public boolean startBastionCooldown() {
+        long now = this.level().getGameTime();
+        if (now < bastionReadyAt) return false;
+        bastionReadyAt = now + 1200L;
+        return true;
+    }
+
+    public boolean isBodyguarding() { return bodyguarding; }
+
+    /** Recebe a parte do dano do dono, sem revidar com espinhos ou escudo (o inimigo pode estar longe). */
+    public boolean takeBodyguardHit(DamageSource source, float amount) {
+        bodyguarding = true;
+        try {
+            return this.hurt(source, amount);
+        } finally {
+            bodyguarding = false;
+        }
+    }
+
+    /** Habilidade comum, liberada sozinha pelo nível. */
+    public boolean hasSkill(WarriorSkill skill) {
+        return getWarriorLevel() >= skill.getLevel();
     }
 
     /** Pontos de talento livres: 1 a cada 2 níveis, menos os já gastos. */
@@ -232,27 +285,21 @@ public class WarriorCompanionEntity extends PathfinderMob {
         return Math.max(0, WarriorPerk.pointsForLevel(getWarriorLevel()) - Integer.bitCount(getPerks()));
     }
 
-    /** Motivo pelo qual o talento não pode ser desbloqueado, ou {@code null} se pode. */
+    /** Motivo pelo qual o talento não pode ser comprado, ou {@code null} se pode. */
     @Nullable
     public Component getPerkLockReason(WarriorPerk perk) {
+        if (perk.getSpecialization() != getSpecialization()) return Component.translatable("epicvanguard.perk.reason.other_class");
         if (hasPerk(perk)) return Component.translatable("epicvanguard.perk.reason.owned");
         if (getWarriorLevel() < perk.getRequiredLevel())
             return Component.translatable("epicvanguard.perk.reason.level", perk.getRequiredLevel());
-        WarriorPerk pre = perk.getPrerequisite();
-        if (pre != null && !hasPerk(pre))
-            return Component.translatable("epicvanguard.perk.reason.prerequisite", pre.getName(getSpecialization()));
         if (getSkillPoints() <= 0) return Component.translatable("epicvanguard.perk.reason.points");
         return null;
     }
 
-    /** Desbloqueia o talento se possível (servidor). */
+    /** Compra o talento se possível (servidor). */
     public boolean unlockPerk(WarriorPerk perk) {
         if (this.level().isClientSide || getPerkLockReason(perk) != null) return false;
-        float oldMax = this.getMaxHealth();
-        setPerks(getPerks() | perk.mask());
-        if (this.getMaxHealth() > oldMax) {
-            this.heal(this.getMaxHealth() - oldMax);
-        }
+        setPerks(getPerks() | perk.bit());
         updateSavedData();
         return true;
     }
@@ -962,7 +1009,7 @@ public class WarriorCompanionEntity extends PathfinderMob {
         int currentLvl = getWarriorLevel();
         if (currentLvl >= 20) return;
 
-        int currentExp = getWarriorExperience() + amount;
+        int currentExp = getWarriorExperience() + WarriorTalents.boostExperience(this, amount);
         int needed = getXpForNextLevel(currentLvl);
         boolean leveledUp = false;
 
@@ -1052,13 +1099,11 @@ public class WarriorCompanionEntity extends PathfinderMob {
         WarriorWarcry.trigger(this);
     }
 
-    /** Recarga total do grito: config, -30% (talento de especialização II do Guerreiro/Guardião), -50% (Lenda). */
+    /** Recarga total do grito: config, -30% com Rugido Rápido ou Toque de Reunir, -50% no nível 20 (Lenda). */
     public int getWarcryCooldownTotal() {
         double cd = EpicVanguardConfig.warcryCooldownTicks();
-        int spec = getSpecialization();
-        if (hasPerk(WarriorPerk.SPEC_T2) && (spec == SPEC_NONE || spec == SPEC_GUARDIAN)) cd *= 0.70D;
-        if (hasPerk(WarriorPerk.LEGEND)) cd *= 0.50D;
-        if (getWarriorLevel() >= 20) cd *= 0.80D; // marco do nível 20: grito 20% mais rápido (50 s -> 40 s)
+        if (hasPerk(WarriorPerk.QUICK_ROAR) || hasPerk(WarriorPerk.RALLY_CALL)) cd *= 0.70D;
+        if (hasSkill(WarriorSkill.LEGEND)) cd *= 0.50D;
         return (int) Math.max(100, cd);
     }
 
@@ -1086,21 +1131,13 @@ public class WarriorCompanionEntity extends PathfinderMob {
     }
 
     public double getBannerAuraRadius() {
-        double r = EpicVanguardConfig.bannerAuraRadius();
-        if (hasPerk(WarriorPerk.SPEC_T1)) r += 4.0D; // Estandarte Alto
-        return r;
+        return WarriorTalents.auraRadius(this);
     }
 
     /** Aplica a aura uma vez (chamado a cada 40 ticks no servidor). */
     public void applyBannerAura() {
         if (!hasBannerRaised() || this.isPrisoner()) return;
-        boolean march = hasPerk(WarriorPerk.SPEC_T2);
-        for (LivingEntity ally : getAuraAllies(getBannerAuraRadius())) {
-            ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 0, true, true));
-            if (march) {
-                ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, true, true));
-            }
-        }
+        WarriorTalents.applyAura(this);
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.GLOW, this.getX(), this.getY() + 2.3D, this.getZ(), 2, 0.2D, 0.2D, 0.2D, 0.0D);
         }
@@ -1151,7 +1188,7 @@ public class WarriorCompanionEntity extends PathfinderMob {
         } else if (spec == SPEC_STANDARD_BEARER) {
             baseMaxHealth *= 1.15D;
         }
-        if (hasPerk(WarriorPerk.VITALITY)) {
+        if (hasSkill(WarriorSkill.VITALITY)) {
             baseMaxHealth += 4.0D;
         }
         var attrHealth = this.getAttribute(Attributes.MAX_HEALTH);
@@ -1182,7 +1219,7 @@ public class WarriorCompanionEntity extends PathfinderMob {
         if (spec == SPEC_STANDARD_BEARER) {
             naturalArmor += 2.0D;
         }
-        if (hasPerk(WarriorPerk.IRON_SKIN)) {
+        if (hasSkill(WarriorSkill.IRON_SKIN)) {
             naturalArmor += 2.0D;
         }
         var attrArmor = this.getAttribute(Attributes.ARMOR);
@@ -1207,7 +1244,7 @@ public class WarriorCompanionEntity extends PathfinderMob {
         } else if (spec == SPEC_ARCHER) {
             speed *= 1.05D;
         }
-        if (hasPerk(WarriorPerk.SWIFT_FEET)) {
+        if (hasSkill(WarriorSkill.SWIFT_FEET)) {
             speed *= 1.08D;
         }
         var attrSpeed = this.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -1217,9 +1254,7 @@ public class WarriorCompanionEntity extends PathfinderMob {
 
         // 6. Resistência a Repulsão: 0.0 (0.40D se Guardião)
         double knockbackRes = (spec == SPEC_GUARDIAN) ? 0.40D : 0.0D;
-        if (spec == SPEC_GUARDIAN && hasPerk(WarriorPerk.SPEC_T2)) {
-            knockbackRes += 0.30D; // Bastião
-        }
+        if (hasPerk(WarriorPerk.FIRM_FOOTING)) knockbackRes += 0.30D;
         var attrKnockback = this.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         if (attrKnockback != null) {
             attrKnockback.setBaseValue(knockbackRes);
@@ -1438,7 +1473,7 @@ public class WarriorCompanionEntity extends PathfinderMob {
 
             // Regeneração natural lenta fora de combate (desligada por padrão na config; 1 HP a cada 3 s, 5 s depois de qualquer dano)
             int regenInterval = EpicVanguardConfig.regenIntervalTicks();
-            if (hasPerk(WarriorPerk.FIELD_MEDIC)) regenInterval = Math.max(5, regenInterval / 2);
+            if (hasSkill(WarriorSkill.FIELD_MEDIC)) regenInterval = Math.max(5, regenInterval / 2);
             if (EpicVanguardConfig.naturalRegen() && this.isAlive() && !this.isPrisoner() && this.getHealth() < this.getMaxHealth()
                     && this.tickCount % regenInterval == 0 && !this.isFighting()
                     && (this.tickCount - this.lastDamageTick) > 100
@@ -1616,7 +1651,9 @@ public class WarriorCompanionEntity extends PathfinderMob {
             return false;
         }
 
+        float fullHit = pAmount; // Espinhos devolve parte do golpe inteiro, mesmo bloqueado
         pAmount = WarriorCombatHelper.applyShieldBlock(this, pSource, pAmount);
+        pAmount = WarriorTalents.reduceDamage(this, pSource, pAmount);
 
         // Duel Mode mechanic: If damage would drop HP to <= 0 in duel
         // Duelo: só o adversário do duelo pode vencer e recrutar
@@ -1645,6 +1682,7 @@ public class WarriorCompanionEntity extends PathfinderMob {
         if (hurtResult && pAmount > 0.0F) {
             this.lastDamageTick = this.tickCount; // regeneração natural espera 5 s depois de qualquer dano
         }
+        if (hurtResult) WarriorTalents.afterHurt(this, pSource, fullHit);
 
         // Se após o dano a vida cair para <= 30% e estiver vivo, executa rolamento de emergência
         if (hurtResult && this.isAlive() && !isDuelMode() && this.getHealth() <= (this.getMaxHealth() * 0.30F)) {
@@ -1657,19 +1695,17 @@ public class WarriorCompanionEntity extends PathfinderMob {
 
     @Override
     public boolean doHurtTarget(Entity target) {
-        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        float multiplier = (getSpecialization() == SPEC_BERSERKER) ? 0.90F : 0.75F;
-        damage = Math.max(1.0F, damage * multiplier);
+        float damage = getCalculatedAttackDamage(); // o mesmo número que a tela mostra
 
         boolean isCrit = false;
         // Berserker Passives:
         if (getSpecialization() == SPEC_BERSERKER) {
-            // 1. Fúria Sangrenta com vida < 40%: +20% dano extra (config)
-            if (this.getHealth() < (this.getMaxHealth() * EpicVanguardConfig.berserkerRageThreshold())) {
-                damage *= 1.0F + EpicVanguardConfig.berserkerRageBonus();
+            // 1. Fúria, com pouca vida: +20% de dano (config), +50% com Fúria Sangrenta
+            if (isEnraged()) {
+                damage *= 1.0F + EpicVanguardConfig.berserkerRageBonus() + (hasPerk(WarriorPerk.BLOOD_RAGE) ? 0.30F : 0.0F);
             }
             // 2. Acertos Críticos: 20% de chance de causar 1.5x de dano (config)
-            if (this.random.nextFloat() < EpicVanguardConfig.berserkerCritChance()) {
+            if (this.random.nextFloat() < WarriorTalents.critChance(this)) {
                 damage *= EpicVanguardConfig.berserkerCritMultiplier();
                 isCrit = true;
             }
@@ -1687,23 +1723,21 @@ public class WarriorCompanionEntity extends PathfinderMob {
             target.setSecondsOnFire(fireAspect * 4);
         }
 
-        int spec = getSpecialization();
-        if (hasPerk(WarriorPerk.SPEC_T1)) {
-            if (spec == SPEC_NONE) {
-                damage *= 1.10F; // Veterano
-            } else if (spec == SPEC_DUELIST && this.counterReady) {
-                damage *= 1.50F; // Contra-ataque
-                isCrit = true;
-            }
+        damage *= WarriorTalents.meleeMultiplier(this, target);
+        if (this.counterReady && hasPerk(WarriorPerk.RIPOSTE)) {
+            damage *= 1.50F;
+            isCrit = true;
+        }
+        if (hasPerk(WarriorPerk.WEAK_SPOT) && this.random.nextFloat() < 0.20F) {
+            damage *= 1.50F;
+            isCrit = true;
         }
         this.counterReady = false;
 
         DamageSource source = this.damageSources().mobAttack(this);
         boolean success = target.hurt(source, damage);
-        if (success && spec == SPEC_BERSERKER && hasPerk(WarriorPerk.SPEC_T1)) {
-            this.heal(damage * 0.15F); // Sede de Sangue: cura 15% do dano causado
-        }
         if (success) {
+            WarriorTalents.afterMeleeHit(this, target, source, damage);
             if (knockback > 0.0F && target instanceof LivingEntity livingTarget) {
                 float yawRad = this.getYRot() * ((float) Math.PI / 180F);
                 livingTarget.knockback(knockback * 0.5F, Mth.sin(yawRad), -Mth.cos(yawRad));
@@ -1882,7 +1916,7 @@ public class WarriorCompanionEntity extends PathfinderMob {
         pCompound.putInt("Specialization", getSpecialization());
         pCompound.putInt("WarcryCooldown", getWarcryCooldown());
         pCompound.putInt("Personality", getPersonalityId());
-        pCompound.putInt("Perks", getPerks());
+        pCompound.putInt("ClassTalents", getPerks());
         pCompound.putInt("SecondWindCooldown", secondWindCooldown);
         if (mountUUID != null) pCompound.putUUID("MountUUID", mountUUID);
 
@@ -1968,7 +2002,9 @@ public class WarriorCompanionEntity extends PathfinderMob {
         if (pCompound.contains("Personality")) {
             setPersonalityId(pCompound.getInt("Personality"));
         }
-        this.entityData.set(PERKS, WarriorPerk.sanitize(pCompound.getInt("Perks")));
+        this.entityData.set(PERKS, pCompound.contains("ClassTalents")
+                ? WarriorPerk.sanitize(pCompound.getInt("ClassTalents"))
+                : WarriorPerk.fromLegacy(pCompound.getInt("Perks"), getSpecialization()));
         this.secondWindCooldown = pCompound.getInt("SecondWindCooldown");
         this.mountUUID = pCompound.hasUUID("MountUUID") ? pCompound.getUUID("MountUUID") : null;
         recalculateAttributes();

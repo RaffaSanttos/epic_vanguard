@@ -11,12 +11,17 @@
     {
       "type": "patchouli:text",
       "title": "Por Nível",
-      "text": "Cada nível adiciona:$(li)+1,5 de vida máxima$(li)+0,25 de dano base$(li)+0,5 de armadura natural$(li)um pouco de resistência de armadura e velocidade$(br2)A partir do $(thing)nível 5$() eles liberam o $(l:epicvanguard:classes/warcries)grito de guerra$() da classe. No $(thing)nível 20$() o grito recarrega 20% mais rápido."
+      "text": "Cada nível adiciona:$(li)+1,5 de vida máxima$(li)+0,25 de dano base$(li)+0,5 de armadura natural$(li)um pouco de resistência de armadura e velocidade$(br2)A partir do $(thing)nível 5$() eles liberam o $(l:epicvanguard:classes/warcries)grito de guerra$() da classe."
     },
     {
       "type": "patchouli:text",
       "title": "Classes",
-      "text": "Todo companheiro já tem uma classe quando você o encontra: $(l:epicvanguard:classes/berserker)Berserker$(), $(l:epicvanguard:classes/guardian)Guardião$(), $(l:epicvanguard:classes/duelist)Duelista$(), $(l:epicvanguard:classes/archer)Arqueiro$() ou $(l:epicvanguard:classes/standard_bearer)Porta-estandarte$(). A classe não muda.$(br2)Nível, XP e equipamento evoluem com ele; os pontos de talento (1 a cada 2 níveis) vão na aba $(thing)Talentos$()."
+      "text": "Todo companheiro já tem uma classe quando você o encontra: $(l:epicvanguard:classes/berserker)Berserker$(), $(l:epicvanguard:classes/guardian)Guardião$(), $(l:epicvanguard:classes/duelist)Duelista$(), $(l:epicvanguard:classes/archer)Arqueiro$() ou $(l:epicvanguard:classes/standard_bearer)Porta-estandarte$(). A classe não muda.$(br2)Nível, XP e equipamento evoluem com ele; os pontos de talento (1 a cada 2 níveis) compram talentos que só a classe dele tem. São 10 por classe, e no nível 20 os pontos compram todos."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Habilidades",
+      "text": "Todo companheiro libera estas sozinho:$(li)$(thing)2$(): +4 de vida$(li)$(thing)3$(): bebe poções$(li)$(thing)4$(): +2 de armadura$(li)$(thing)5$(): grito de guerra$(li)$(thing)6$(): itens duram mais$(li)$(thing)8$(): +8% de velocidade$(li)$(thing)10$(): cura 50% a mais$(li)$(thing)15$(): escapa de um golpe fatal$(li)$(thing)20$(): grito mais forte"
     }
   ]
 }

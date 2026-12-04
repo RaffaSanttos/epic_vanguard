@@ -5,6 +5,7 @@ import io.github.raffasanttos.epicvanguard.command.VanguardCommand;
 import io.github.raffasanttos.epicvanguard.dialogue.WarriorSpeechSystem;
 import io.github.raffasanttos.epicvanguard.entity.CompanionSavedData;
 import io.github.raffasanttos.epicvanguard.entity.WarriorCompanionEntity;
+import io.github.raffasanttos.epicvanguard.entity.util.WarriorTalents;
 import io.github.raffasanttos.epicvanguard.init.ModEntityTypes;
 import io.github.raffasanttos.epicvanguard.networking.Messages;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +16,7 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -67,6 +69,8 @@ public class VanguardCombatEvents {
         LivingEntity victim = event.getEntity();
         Entity attacker = event.getSource().getEntity();
 
+        event.setAmount(WarriorTalents.modifyDealtDamage(victim, event.getSource(), event.getAmount()));
+
         if (attacker instanceof Player player && victim instanceof WarriorCompanionEntity warrior) {
             if (warrior.isOwner(player)) {
                 WarriorSpeechSystem.onFriendlyFire(warrior, player);
@@ -81,13 +85,21 @@ public class VanguardCombatEvents {
         }
     }
 
+    /** Guarda-costas (Guardião). Por último: só divide o dano que o dono vai mesmo levar. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onOwnerHurt(LivingHurtEvent event) {
+        if (event.getEntity() instanceof Player owner && !owner.level().isClientSide) {
+            event.setAmount(WarriorTalents.shareOwnerDamage(owner, event.getSource(), event.getAmount()));
+        }
+    }
+
     @SubscribeEvent
     public static void onLivingDeath(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
-        // Talento Segundo Fôlego: escapa da morte uma vez a cada 5 minutos
+        // Habilidade Segundo Fôlego (nível 15): escapa da morte uma vez a cada 5 minutos
         if (victim instanceof WarriorCompanionEntity warrior && !warrior.level().isClientSide
                 && warrior.isRecruited()
-                && warrior.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.SECOND_WIND)
+                && warrior.hasSkill(io.github.raffasanttos.epicvanguard.entity.WarriorSkill.SECOND_WIND)
                 && warrior.getSecondWindCooldown() <= 0
                 && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             event.setCanceled(true);
@@ -122,6 +134,7 @@ public class VanguardCombatEvents {
             if (attacker instanceof WarriorCompanionEntity warrior) {
                 warrior.addWarriorExperience((int) Math.round(Math.max(15, xp * 2) * xpMult));
                 WarriorSpeechSystem.onKillTarget(warrior, victim);
+                WarriorTalents.onKill(warrior);
                 if (serverLevel.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT)) {
                     net.minecraft.world.entity.ExperienceOrb.award(serverLevel, victim.position(), xp);
                 }

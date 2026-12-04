@@ -13,6 +13,7 @@ import io.github.raffasanttos.epicvanguard.entity.util.WarriorProgression;
 import io.github.raffasanttos.epicvanguard.init.ModEntityTypes;
 import io.github.raffasanttos.epicvanguard.networking.packet.PacketUnlockPerk;
 import io.github.raffasanttos.epicvanguard.entity.WarriorPerk;
+import io.github.raffasanttos.epicvanguard.entity.WarriorSkill;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -42,27 +43,12 @@ public class WarriorSkillTreeScreen extends Screen {
     private Button tabMochilaButton;
     private Button tabHabilidadesButton;
     private Button tabTalentosButton;
-    /** true = aba Talentos (árvore com pontos); false = aba Habilidades (passivas por nível). Lembrado entre aberturas. */
+    /** true = aba Talentos (da classe, com pontos); false = aba Habilidades (iguais para todos, por nível). Lembrado entre aberturas. */
     private static boolean showPerks = true;
 
-    // Grade de talentos: 2 colunas x 5 linhas
-    private static final int PERK_CARD_H = 24;
-    private static final int PERK_ROW_SPACING = 28;
-    private static final int PERK_GAP = 6;
-
-    public static class SkillNode {
-        public final int level;
-        public final String title;
-        public final String summary;
-        public final List<String> details;
-
-        public SkillNode(int level, String title, String summary, List<String> details) {
-            this.level = level;
-            this.title = title;
-            this.summary = summary;
-            this.details = details;
-        }
-    }
+    private static final int CARD_H = 24;
+    private static final int ROW_SPACING = 28;
+    private static final int SKILL_GAP = 6;
 
     /** Abre a tela na aba Habilidades ({@code perks = false}) ou Talentos ({@code perks = true}). */
     public WarriorSkillTreeScreen(int entityId, boolean perks) {
@@ -132,37 +118,37 @@ public class WarriorSkillTreeScreen extends Screen {
         this.tabHabilidadesButton.active = perks;
         this.tabTalentosButton.active = !perks;
     }
-    private int perkCardX(int index) {
-        int cardW = perkCardW();
-        return leftPos + 10 + (index % 2) * (cardW + PERK_GAP);
+
+    /** Cartões em 2 colunas, nas duas abas. */
+    private int cardW() {
+        return (imageWidth - 20 - SKILL_GAP) / 2;
     }
 
-    private int perkCardY(int index) {
-        return topPos + 75 + (index / 2) * PERK_ROW_SPACING;
+    private int cardX(int index) {
+        return leftPos + 10 + (index % 2) * (cardW() + SKILL_GAP);
     }
 
-    private int perkCardW() {
-        return (imageWidth - 20 - PERK_GAP) / 2;
+    private int cardY(int row) {
+        return topPos + 75 + row * ROW_SPACING;
     }
 
-    @Nullable
-    private WarriorPerk perkAt(double mouseX, double mouseY) {
-        WarriorPerk[] perks = WarriorPerk.values();
-        for (int i = 0; i < perks.length; i++) {
-            int x = perkCardX(i), y = perkCardY(i);
-            if (mouseX >= x && mouseX <= x + perkCardW() && mouseY >= y && mouseY <= y + PERK_CARD_H) {
-                return perks[i];
-            }
-        }
-        return null;
+    private static boolean inside(double mouseX, double mouseY, int x, int y, int w) {
+        return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + CARD_H;
+    }
+
+    private void drawCard(GuiGraphics g, int x, int y, int w, int border, int bg) {
+        g.fill(x - 1, y - 1, x + w + 1, y + CARD_H + 1, border);
+        g.fill(x, y, x + w, y + CARD_H, bg);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (showPerks && button == 0) {
-            WarriorPerk perk = perkAt(mouseX, mouseY);
-            WarriorCompanionEntity warrior = getCompanion();
-            if (perk != null && warrior != null) {
+        WarriorCompanionEntity warrior = getCompanion();
+        if (showPerks && button == 0 && warrior != null) {
+            List<WarriorPerk> perks = WarriorPerk.forSpec(selectedSpec);
+            for (int i = 0; i < perks.size(); i++) {
+                WarriorPerk perk = perks.get(i);
+                if (!inside(mouseX, mouseY, cardX(i), cardY(i / 2), cardW())) continue;
                 if (warrior.getPerkLockReason(perk) == null) {
                     Messages.sendToServer(new PacketUnlockPerk(entityId, perk));
                     Minecraft.getInstance().getSoundManager().play(
@@ -174,64 +160,78 @@ public class WarriorSkillTreeScreen extends Screen {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
-    /** Desenha a grade de talentos e devolve o talento sob o mouse. */
-    @Nullable
-    private WarriorPerk renderPerks(GuiGraphics g, WarriorCompanionEntity warrior, int mouseX, int mouseY) {
-        int spec = warrior.getSpecialization();
-        WarriorPerk hovered = null;
-        WarriorPerk[] perks = WarriorPerk.values();
-        int cardW = perkCardW();
-        for (int i = 0; i < perks.length; i++) {
-            WarriorPerk perk = perks[i];
-            int x = perkCardX(i), y = perkCardY(i);
-            boolean owned = warrior.hasPerk(perk);
-            boolean available = !owned && warrior.getPerkLockReason(perk) == null;
-            boolean levelOk = warrior.getWarriorLevel() >= perk.getRequiredLevel();
-            boolean hover = mouseX >= x && mouseX <= x + cardW && mouseY >= y && mouseY <= y + PERK_CARD_H;
-
-            int border = owned ? 0xFFE0B040 : available ? (hover ? 0xFF7CFC9A : 0xFF2ECC71) : 0xFF555555;
-            int bg = owned ? 0xE6352A12 : available ? 0xE61E2E1E : 0xE6242424;
-            g.fill(x - 1, y - 1, x + cardW + 1, y + PERK_CARD_H + 1, border);
-            g.fill(x, y, x + cardW, y + PERK_CARD_H, bg);
-
-            String icon = owned ? "§6★" : available ? "§a✚" : "§8🔒";
-            g.drawString(this.font, icon, x + 4, y + 4, 0xFFFFFF, false);
-            String name = (owned ? "§e§l" : available ? "§f§l" : "§7") + perk.getName(spec).getString();
-            drawClampedString(g, name, x + 14, y + 3, cardW - 16, 0xFFFFFF);
-            String sub = owned ? I18n.get("epicvanguard.ui.perks.owned")
-                    : (levelOk ? "§a" : "§c") + I18n.get("epicvanguard.ui.perks.level", perk.getRequiredLevel());
-            drawClampedString(g, sub, x + 14, y + 13, cardW - 16, 0xCCCCCC);
-
-            if (hover) hovered = perk;
-        }
-        return hovered;
-    }
-
-    private void renderPerkTooltip(GuiGraphics g, WarriorCompanionEntity warrior, WarriorPerk perk, int mouseX, int mouseY) {
-        int spec = warrior.getSpecialization();
+    /** Aba Habilidades: 2 colunas x 5 linhas, iguais para todos. Devolve o tooltip da que está sob o mouse. */
+    private List<Component> renderSkills(GuiGraphics g, WarriorCompanionEntity warrior, int mouseX, int mouseY) {
         List<Component> tip = new ArrayList<>();
-        tip.add(Component.literal("§6§l✦ ").append(perk.getName(spec)).append(Component.literal(" §6§l✦")));
-        for (String line : perk.getDescription(spec).getString().split("\\n")) {
-            tip.add(Component.literal("§7" + line));
+        int w = cardW();
+        for (WarriorSkill skill : WarriorSkill.values()) {
+            int x = cardX(skill.ordinal());
+            int y = cardY(skill.ordinal() / 2);
+            boolean unlocked = warrior.hasSkill(skill);
+            drawCard(g, x, y, w, unlocked ? 0xFF2ECC71 : 0xFF555555, unlocked ? 0xE61E2E1E : 0xE6242424);
+
+            String name = I18n.get(skill.key() + ".name");
+            String level = I18n.get("epicvanguard.ui.skills.level", skill.getLevel());
+            g.drawString(this.font, unlocked ? "§a✔" : "§c🔒", x + 4, y + 4, 0xFFFFFF, false);
+            drawClampedString(g, (unlocked ? "§f" : "§7") + name, x + 15, y + 3, w - 17, 0xFFFFFF);
+            drawClampedString(g, unlocked ? "§7" + I18n.get(skill.key() + ".short") : "§c" + level, x + 15, y + 13, w - 17, 0xFFFFFF);
+
+            if (inside(mouseX, mouseY, x, y, w)) {
+                tip.add(Component.literal("§6§l" + name));
+                tip.add(Component.literal((unlocked ? "§a" : "§c") + level));
+                addLines(tip, I18n.get(skill.key() + ".desc"));
+                if (skill == WarriorSkill.WARCRY) addWarcryLines(tip, warrior);
+            }
         }
-        tip.add(Component.literal(""));
-        tip.add(Component.literal(I18n.get("epicvanguard.ui.perks.level", perk.getRequiredLevel())));
-        WarriorPerk pre = perk.getPrerequisite();
-        if (pre != null) {
-            tip.add(Component.literal((warrior.hasPerk(pre) ? "§a" : "§c")
-                    + I18n.get("epicvanguard.ui.perks.requires", pre.getName(spec).getString())));
-        }
-        if (warrior.hasPerk(perk)) {
-            tip.add(Component.literal(I18n.get("epicvanguard.ui.perks.owned")));
-        } else {
-            Component reason = warrior.getPerkLockReason(perk);
-            tip.add(reason == null
-                    ? Component.literal(I18n.get("epicvanguard.ui.perks.click"))
-                    : Component.literal("§c").append(reason));
-        }
-        g.renderComponentTooltip(this.font, tip, mouseX, mouseY);
+        return tip;
     }
 
+    /** O grito é o mesmo marco para todos, mas o efeito é o da classe. */
+    private void addWarcryLines(List<Component> tip, WarriorCompanionEntity warrior) {
+        String k = classKey();
+        tip.add(Component.literal("§e" + I18n.get(k + "warcry")));
+        addLines(tip, I18n.get(k + "warcry.desc"));
+        tip.add(Component.literal(I18n.get("epicvanguard.ui.class.warcry.cooldown", warrior.getWarcryCooldownTotal() / 20)));
+    }
+
+    /** Aba Talentos: os 10 da classe, 1 ponto cada. Devolve o tooltip do que está sob o mouse. */
+    private List<Component> renderPerks(GuiGraphics g, WarriorCompanionEntity warrior, int mouseX, int mouseY) {
+        List<Component> tip = new ArrayList<>();
+        int w = cardW();
+        List<WarriorPerk> perks = WarriorPerk.forSpec(selectedSpec);
+        for (int i = 0; i < perks.size(); i++) {
+            WarriorPerk perk = perks.get(i);
+            int x = cardX(i), y = cardY(i / 2);
+            boolean owned = warrior.hasPerk(perk);
+            Component reason = warrior.getPerkLockReason(perk);
+            boolean available = reason == null;
+            boolean hover = inside(mouseX, mouseY, x, y, w);
+            drawCard(g, x, y, w,
+                    owned ? 0xFFE0B040 : available ? (hover ? 0xFF7CFC9A : 0xFF2ECC71) : 0xFF555555,
+                    owned ? 0xE6352A12 : available ? 0xE61E2E1E : 0xE6242424);
+
+            String name = perk.getName().getString();
+            String status = owned ? I18n.get("epicvanguard.ui.perks.owned")
+                    : available ? I18n.get("epicvanguard.ui.perks.buy")
+                    : warrior.getWarriorLevel() < perk.getRequiredLevel()
+                            ? "§c" + I18n.get("epicvanguard.ui.skills.level", perk.getRequiredLevel())
+                            : I18n.get("epicvanguard.ui.perks.no_points");
+            drawClampedString(g, (owned ? "§e" : available ? "§f" : "§7") + name, x + 5, y + 3, w - 8, 0xFFFFFF);
+            drawClampedString(g, status, x + 5, y + 13, w - 8, 0xFFFFFF);
+
+            if (hover) {
+                tip.add(Component.literal("§6§l" + name));
+                addLines(tip, perk.getDescription().getString());
+                tip.add(available ? Component.literal(I18n.get("epicvanguard.ui.perks.click"))
+                        : Component.literal(owned ? "§6" : "§c").append(reason));
+            }
+        }
+        return tip;
+    }
+
+    private static void addLines(List<Component> tip, String text) {
+        for (String line : text.split("\n")) tip.add(Component.literal("§7" + line));
+    }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
@@ -252,144 +252,14 @@ public class WarriorSkillTreeScreen extends Screen {
         return null;
     }
 
-    private List<SkillNode> getNodesForSpec(int spec) {
-        List<SkillNode> list = new ArrayList<>();
-        // Nó 1: Nv. 1
-        list.add(new SkillNode(
-                1,
-                I18n.get("epicvanguard.ui.warrior_skill_tree_screen.1"),
-                I18n.get("epicvanguard.ui.warrior_skill_tree_screen.2"),
-                List.of(
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.3"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.4"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.5"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.6"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.7")
-                )
-        ));
-
-        // Nó 2: Nv. 3
-        list.add(new SkillNode(
-                3,
-                I18n.get("epicvanguard.ui.warrior_skill_tree_screen.8"),
-                I18n.get("epicvanguard.ui.warrior_skill_tree_screen.9"),
-                List.of(
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.10"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.11"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.12"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.13")
-                )
-        ));
-
-        // Nó 3: Nv. 5
-        if (spec == 1) {
-            list.add(new SkillNode(
-                    5,
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.14"),
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.15"),
-                    List.of(
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.16"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.17"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.18"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.19", io.github.raffasanttos.epicvanguard.config.EpicVanguardConfig.warcryCooldownTicks() / 20),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.20"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.21")
-                    )
-            ));
-        } else if (spec == 2) {
-            list.add(new SkillNode(
-                    5,
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.22"),
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.23"),
-                    List.of(
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.24"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.25"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.26"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.27"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.28", io.github.raffasanttos.epicvanguard.config.EpicVanguardConfig.warcryCooldownTicks() / 20),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.29"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.30")
-                    )
-            ));
-        } else if (spec == 4 || spec == 5) {
-            String b = spec == 4 ? "epicvanguard.ui.skill.archer." : "epicvanguard.ui.skill.standard_bearer.";
-            list.add(new SkillNode(
-                    5,
-                    I18n.get(b + "t5.title"),
-                    I18n.get(b + "t5.summary"),
-                    List.of(I18n.get(b + "t5.1"), I18n.get(b + "t5.2"), I18n.get(b + "t5.3"),
-                            I18n.get(b + "t5.4"), I18n.get(b + "t5.5"))
-            ));
-        } else {
-            list.add(new SkillNode(
-                    5,
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.31"),
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.32"),
-                    List.of(
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.33"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.34"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.35"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.36", io.github.raffasanttos.epicvanguard.config.EpicVanguardConfig.warcryCooldownTicks() / 20),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.37"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.38")
-                    )
-            ));
-        }
-
-        // Nó 4: Nv. 10
-        if (spec == 1) {
-            list.add(new SkillNode(
-                    10,
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.39"),
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.40"),
-                    List.of(
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.41"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.42")
-                    )
-            ));
-        } else if (spec == 2) {
-            list.add(new SkillNode(
-                    10,
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.43"),
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.44"),
-                    List.of(
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.45"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.46")
-                    )
-            ));
-        } else if (spec == 4 || spec == 5) {
-            String b = spec == 4 ? "epicvanguard.ui.skill.archer." : "epicvanguard.ui.skill.standard_bearer.";
-            list.add(new SkillNode(
-                    10,
-                    I18n.get(b + "t10.title"),
-                    I18n.get(b + "t10.summary"),
-                    List.of(I18n.get(b + "t10.1"), I18n.get(b + "t10.2"))
-            ));
-        } else {
-            list.add(new SkillNode(
-                    10,
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.47"),
-                    I18n.get("epicvanguard.ui.warrior_skill_tree_screen.48"),
-                    List.of(
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.49"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.50")
-                    )
-            ));
-        }
-
-        // Nó 5: Nv. 20
-        list.add(new SkillNode(
-                20,
-                I18n.get("epicvanguard.ui.warrior_skill_tree_screen.51"),
-                I18n.get("epicvanguard.ui.warrior_skill_tree_screen.52"),
-                List.of(
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.53"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.54"),
-                        I18n.get("epicvanguard.ui.warrior_skill_tree_screen.55")
-                )
-        ));
-
-        return list;
+    private String classKey() {
+        return "epicvanguard.ui.class." + switch (selectedSpec) {
+            case WarriorCompanionEntity.SPEC_GUARDIAN -> "guardian";
+            case WarriorCompanionEntity.SPEC_DUELIST -> "duelist";
+            case WarriorCompanionEntity.SPEC_ARCHER -> "archer";
+            case WarriorCompanionEntity.SPEC_STANDARD_BEARER -> "standard_bearer";
+            default -> "berserker";
+        } + ".";
     }
 
     private void drawClampedString(GuiGraphics guiGraphics, String text, int x, int y, int maxW, int color) {
@@ -499,77 +369,15 @@ public class WarriorSkillTreeScreen extends Screen {
             drawClampedString(guiGraphics, xpLabel, xpX + 2, xpY + 5, xpW - 4, 0xCCCCCC);
         }
 
-        // 3a. Aba Talentos: grade com pontos para gastar
-        if (showPerks) {
-            WarriorPerk hoveredPerk = warrior != null ? renderPerks(guiGraphics, warrior, mouseX, mouseY) : null;
-            super.render(guiGraphics, mouseX, mouseY, delta);
-            if (hoveredPerk != null) {
-                renderPerkTooltip(guiGraphics, warrior, hoveredPerk, mouseX, mouseY);
-            }
-            return;
-        }
+        // Rodapé: diz o que a aba é
+        drawClampedString(guiGraphics, I18n.get(showPerks ? "epicvanguard.ui.perks.hint" : "epicvanguard.ui.skills.hint"),
+                leftPos + 12, topPos + 214, 232, 0x6B4A10);
 
-        // 3b. Aba Habilidades: passivas por nível (5 Cards)
-        List<SkillNode> nodes = getNodesForSpec(selectedSpec);
-        int nodeY = topPos + 75;
-        int nodeH = 24;
-        int nodeSpacing = 28;
-
-        SkillNode hoveredNode = null;
-
-        for (int i = 0; i < nodes.size(); i++) {
-            SkillNode node = nodes.get(i);
-            int currentY = nodeY + i * nodeSpacing;
-            boolean isUnlocked = (companionLevel >= node.level);
-
-            // Cores do nó
-            int borderColor = isUnlocked ? 0xFF2ECC71 : 0xFF555555;
-            int bgColor = isUnlocked ? 0xE61E2E1E : 0xE6242424;
-            int cardX = leftPos + 10;
-            int cardW = imageWidth - 20;
-
-            // Linha conectora vertical com o nó anterior
-            if (i > 0) {
-                int lineX = cardX + 10;
-                int lineY = currentY - 4;
-                int lineH = 4;
-                guiGraphics.fill(lineX, lineY, lineX + 2, lineY + lineH, borderColor);
-            }
-
-            // Fundo e borda do card
-            guiGraphics.fill(cardX - 1, currentY - 1, cardX + cardW + 1, currentY + nodeH + 1, borderColor);
-            guiGraphics.fill(cardX, currentY, cardX + cardW, currentY + nodeH, bgColor);
-
-            // Ícone / Indicador de status
-            String statusIcon = isUnlocked ? "§a✔" : "§c🔒";
-            guiGraphics.drawString(this.font, statusIcon, cardX + 5, currentY + 4, 0xFFFFFF, false);
-
-            // Nível e Título (Clamped para nunca vazar)
-            String reqStr = isUnlocked ? I18n.get("epicvanguard.ui.warrior_skill_tree_screen.63") + node.level + "]" : I18n.get("epicvanguard.ui.warrior_skill_tree_screen.64") + node.level + "]";
-            String titleStr = reqStr + " " + (isUnlocked ? "§f§l" : "§7§l") + node.title;
-            drawClampedString(guiGraphics, titleStr, cardX + 18, currentY + 3, cardW - 22, 0xFFFFFF);
-
-            // Resumo da habilidade (Clamped para nunca vazar)
-            drawClampedString(guiGraphics, "§7" + node.summary, cardX + 18, currentY + 13, cardW - 22, 0xCCCCCC);
-
-            // Hover check
-            if (mouseX >= cardX && mouseX <= cardX + cardW && mouseY >= currentY && mouseY <= currentY + nodeH) {
-                hoveredNode = node;
-            }
-        }
-
+        // 3. Conteúdo da aba
+        List<Component> tooltip = warrior == null ? List.of()
+                : showPerks ? renderPerks(guiGraphics, warrior, mouseX, mouseY) : renderSkills(guiGraphics, warrior, mouseX, mouseY);
         super.render(guiGraphics, mouseX, mouseY, delta);
-
-        // Tooltip rica ao passar o mouse sobre o nó
-        if (hoveredNode != null) {
-            boolean isUnlocked = (companionLevel >= hoveredNode.level);
-            List<Component> tooltip = new ArrayList<>();
-            tooltip.add(Component.literal("§6§l✦ " + hoveredNode.title + " ✦"));
-            tooltip.add(Component.literal(isUnlocked ? I18n.get("epicvanguard.ui.warrior_skill_tree_screen.65") : I18n.get("epicvanguard.ui.warrior_skill_tree_screen.66") + hoveredNode.level + ")"));
-            tooltip.add(Component.literal(""));
-            for (String detail : hoveredNode.details) {
-                tooltip.add(Component.literal(detail));
-            }
+        if (!tooltip.isEmpty()) {
             guiGraphics.renderComponentTooltip(this.font, tooltip, mouseX, mouseY);
         }
     }
