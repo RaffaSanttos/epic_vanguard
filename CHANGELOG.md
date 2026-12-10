@@ -1,5 +1,17 @@
 # Changelog — Epic Vanguard
 
+## 1.0.25 (Minecraft 1.20.1, Forge 47.x)
+
+### English
+
+- With Epic Fight, companions now visibly raise their shield when blocking and draw their bow or load their crossbow when shooting.
+- While drawing the bow, companions walk at half speed and turn to face the target exactly. When running away from a monster they lower the bow and shoot once they are clear.
+
+### Português
+
+- Com o Epic Fight, os companheiros agora mostram o escudo erguido ao bloquear e puxam o arco ou carregam a besta ao atirar.
+- Puxando o arco, os companheiros andam na metade da velocidade e ficam virados exatamente para o alvo. Fugindo de um monstro, abaixam o arco e atiram quando abrem distância.
+
 ## 1.0.24 (Minecraft 1.20.1, Forge 47.x)
 
 ### English

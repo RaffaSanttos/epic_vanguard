@@ -237,6 +237,25 @@ public class FeatureTests {
         helper.succeed();
     }
 
+    /** Puxando o arco, o corpo fica virado exatamente para o alvo. */
+    @GameTest(template = PLATFORM, timeoutTicks = 200)
+    public static void bowmanFacesTargetWhileDrawing(GameTestHelper helper) {
+        WarriorCompanionEntity w = helper.spawn(ModEntityTypes.ARCHER_COMPANION.get(), CENTER.offset(-4, 0, -4));
+        w.getWarriorInventory().setItem(WarriorInventory.SLOT_WEAPON_MAIN, new ItemStack(Items.BOW));
+        w.getWarriorInventory().setItem(WarriorInventory.SLOT_BACKPACK_START, new ItemStack(Items.ARROW, 64));
+        w.syncEquipmentWithInventory();
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, CENTER.offset(4, 0, 4));
+        helper.onEachTick(() -> {
+            w.setTarget(zombie);
+            if (w.isUsingItem() && w.getTicksUsingItem() > 3) {
+                double want = Math.toDegrees(Math.atan2(zombie.getZ() - w.getZ(), zombie.getX() - w.getX())) - 90.0D;
+                double off = Math.abs(net.minecraft.util.Mth.wrapDegrees(want - w.yBodyRot));
+                check(helper, off < 3.0D, "puxando o arco deveria estar virado para o alvo, desvio de " + off + " graus");
+                helper.succeed();
+            }
+        });
+    }
+
     /** A mira acerta o meio do alvo em toda distância de tiro, parado ou andando. */
     @GameTest(template = PLATFORM)
     public static void arrowAimHitsAtEveryRange(GameTestHelper helper) {

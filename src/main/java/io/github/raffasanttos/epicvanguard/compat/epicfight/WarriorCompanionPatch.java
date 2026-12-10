@@ -3,6 +3,7 @@ package io.github.raffasanttos.epicvanguard.compat.epicfight;
 import io.github.raffasanttos.epicvanguard.entity.WarriorCompanionEntity;
 import io.github.raffasanttos.epicvanguard.entity.util.WarriorRangedHelper;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
 import yesman.epicfight.api.animation.Animator;
@@ -114,11 +115,24 @@ public class WarriorCompanionPatch extends HumanoidMobPatch<WarriorCompanionEnti
         animator.addLivingAnimation(LivingMotions.FALL, Animations.BIPED_FALL);
         animator.addLivingAnimation(LivingMotions.MOUNT, Animations.BIPED_MOUNT);
         animator.addLivingAnimation(LivingMotions.DEATH, Animations.BIPED_DEATH);
+        // Braços por cima do corpo: puxar o arco, carregar a besta e erguer o escudo (o item na mão pode trocar estas)
+        animator.addLivingAnimation(LivingMotions.AIM, Animations.BIPED_BOW_AIM);
+        animator.addLivingAnimation(LivingMotions.SHOT, Animations.BIPED_BOW_SHOT);
+        animator.addLivingAnimation(LivingMotions.RELOAD, Animations.BIPED_CROSSBOW_RELOAD);
+        animator.addLivingAnimation(LivingMotions.BLOCK_SHIELD, Animations.BIPED_BLOCK);
     }
 
     @Override
     public void updateMotion(boolean isClientSide) {
-        this.commonAggressiveMobUpdateMotion(isClientSide);
+        // Antes só escolhia andar/correr: o arco puxado e o escudo erguido não apareciam no modelo do Epic Fight
+        if (WarriorRangedHelper.isRangedWeapon(this.original.getMainHandItem())) {
+            this.commonAggressiveRangedMobUpdateMotion(isClientSide);
+        } else {
+            this.commonAggressiveMobUpdateMotion(isClientSide);
+        }
+        if (this.original.isUsingItem() && this.original.getUseItem().getUseAnimation() == UseAnim.BLOCK) {
+            this.currentCompositeMotion = LivingMotions.BLOCK_SHIELD;
+        }
     }
 
     @Override

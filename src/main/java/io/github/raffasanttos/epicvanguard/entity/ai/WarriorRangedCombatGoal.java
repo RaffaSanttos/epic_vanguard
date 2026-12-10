@@ -36,6 +36,9 @@ public class WarriorRangedCombatGoal extends Goal {
     }
     private boolean hasEagleEye() { return warrior.hasPerk(io.github.raffasanttos.epicvanguard.entity.WarriorPerk.EAGLE_EYE); }
 
+    /** Puxando o arco, anda na metade da velocidade, como o jogador. */
+    private static final float DRAW_SLOWDOWN = 0.5F;
+
     private final WarriorCompanionEntity warrior;
     private final double speedModifier;
     private int drawTicks = 0;
@@ -138,7 +141,10 @@ public class WarriorRangedCombatGoal extends Goal {
         } else if ((!canSee || distSq > maxRangeSqr()) && distSq > minRangeSqr()) {
             // Sem visão ou longe: chega mais perto, mas nunca até colar (abaixo do mínimo quem manda é a fuga)
             retreating = false;
-            if (--pathRecalcTicks <= 0) {
+            if (warrior.isUsingItem() && canSee) {
+                warrior.getNavigation().stop();
+                warrior.getMoveControl().strafe(0.3F * DRAW_SLOWDOWN, 0.0F);
+            } else if (--pathRecalcTicks <= 0) {
                 pathRecalcTicks = 10;
                 warrior.getNavigation().moveTo(target, speedModifier);
             }
@@ -152,7 +158,17 @@ public class WarriorRangedCombatGoal extends Goal {
                 if (warrior.getRandom().nextFloat() < 0.4F) strafeDir = -strafeDir;
             }
             float forward = distSq < minRangeSqr() ? -0.6F : (distSq > maxRangeSqr() * 0.8D ? 0.3F : 0.0F);
-            warrior.getMoveControl().strafe(forward, 0.45F * strafeDir);
+            float slow = warrior.isUsingItem() ? DRAW_SLOWDOWN : 1.0F;
+            warrior.getMoveControl().strafe(forward * slow, 0.45F * strafeDir * slow);
+        }
+
+        // Fugindo de verdade (correndo pela rota): não puxa o arco, atira quando abrir distância
+        if (retreating) {
+            if (warrior.isUsingItem()) {
+                warrior.stopUsingItem();
+                drawTicks = 0;
+            }
+            return;
         }
 
         // ── Tiro ──
@@ -169,10 +185,12 @@ public class WarriorRangedCombatGoal extends Goal {
         if (!warrior.isUsingItem()) {
             warrior.startUsingItem(InteractionHand.MAIN_HAND);
             drawTicks = 0;
+            faceTarget(target);
             return;
         }
 
         drawTicks++;
+        faceTarget(target);
         int drawTime = WarriorRangedHelper.getDrawTicks(warrior);
         if (drawTicks >= drawTime && (seeTime >= 5 || distSq < minRangeSqr())) {
             float power = Math.min(1.0F, drawTicks / 20.0F);
@@ -222,7 +240,8 @@ public class WarriorRangedCombatGoal extends Goal {
         if (!retreating) {
             // Encurralado (parede, posto da Guarda): recua de lado na velocidade máxima do strafe
             warrior.getNavigation().stop();
-            warrior.getMoveControl().strafe(-1.0F, 0.6F * strafeDir);
+            float slow = warrior.isUsingItem() ? DRAW_SLOWDOWN : 1.0F;
+            warrior.getMoveControl().strafe(-1.0F * slow, 0.6F * strafeDir * slow);
             if (warrior.horizontalCollision) strafeDir = -strafeDir;
         }
         // Colado: passo tático para trás para reabrir distância
@@ -233,6 +252,16 @@ public class WarriorRangedCombatGoal extends Goal {
                 warrior.setDodgeCooldown(40);
             }
         }
+    }
+
+    /** Corpo, cabeça e mira virados exatamente para o alvo (enquanto puxa o arco). */
+    private void faceTarget(LivingEntity target) {
+        double dx = target.getX() - warrior.getX();
+        double dz = target.getZ() - warrior.getZ();
+        float yaw = (float) (net.minecraft.util.Mth.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
+        warrior.setYRot(yaw);
+        warrior.setYBodyRot(yaw);
+        warrior.setYHeadRot(yaw);
     }
 
     /** De Guarda, não foge para longe do posto (fica dentro do raio de combate à distância). */
