@@ -63,7 +63,7 @@ public class ActiveShieldDefenseGoal extends Goal {
     @Override
     public void start() {
         this.guardTicks = 35; // ~1.75 segundos de guarda firme
-        warrior.raiseShield();
+        warrior.holdShield(10);
     }
 
     @Override
@@ -100,8 +100,6 @@ public class ActiveShieldDefenseGoal extends Goal {
         }
 
         // Garante que o escudo continue erguido
-        if (!warrior.isActivelyBlocking()) {
-            warrior.raiseShield();
-        }
+        warrior.holdShield(5);
     }
 }

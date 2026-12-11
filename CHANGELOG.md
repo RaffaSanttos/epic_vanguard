@@ -7,12 +7,16 @@
 - With Epic Fight, companions now visibly raise their shield when blocking and draw their bow or load their crossbow when shooting.
 - While drawing the bow, companions walk at half speed and turn to face the target exactly. When running away from a monster they lower the bow and shoot once they are clear.
 - Companions in **Guard** stance now also repair their gear with materials from the backpack, after 10 seconds without taking damage (before, only while sitting at a campfire or Vanguard Point).
+- Guardians with a shield now keep it raised between attacks (while circling, stepping back and closing in) and lower it only to strike. Before, the shield went up for under a second and barely showed.
+- When any companion blocks a hit with the shield, the shield now stays visibly raised for a second.
 
 ### Português
 
 - Com o Epic Fight, os companheiros agora mostram o escudo erguido ao bloquear e puxam o arco ou carregam a besta ao atirar.
 - Puxando o arco, os companheiros andam na metade da velocidade e ficam virados exatamente para o alvo. Fugindo de um monstro, abaixam o arco e atiram quando abrem distância.
 - Companheiros de **Guarda** agora também consertam o equipamento com materiais da mochila, depois de 10 segundos sem levar dano (antes, só sentados na fogueira ou no Posto da Vanguarda).
+- Guardiões com escudo agora o mantêm erguido entre os ataques (rodeando, recuando e avançando) e só abaixam para golpear. Antes o escudo subia por menos de um segundo e quase não aparecia.
+- Quando qualquer companheiro apara um golpe com o escudo, o escudo agora fica erguido à vista por um segundo.
 
 ## 1.0.24 (Minecraft 1.20.1, Forge 47.x)
 

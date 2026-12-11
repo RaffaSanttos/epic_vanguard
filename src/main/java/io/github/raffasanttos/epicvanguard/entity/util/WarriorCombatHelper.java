@@ -112,6 +112,7 @@ public class WarriorCombatHelper {
                             8, 0.3D, 0.3D, 0.3D, 0.1D);
                 }
                 WarriorTalents.onShieldBlock(warrior, source);
+                warrior.holdShield(20); // mostra o escudo erguido por 1 s depois de aparar
                 float reduction = io.github.raffasanttos.epicvanguard.config.EpicVanguardConfig.shieldBlockReduction(); // padrão 80%
                 WarriorEquipmentWear.damageShield(warrior, amount * reduction);
                 return amount * (1.0F - reduction);

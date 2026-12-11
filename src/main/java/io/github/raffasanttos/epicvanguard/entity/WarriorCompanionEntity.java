@@ -423,7 +423,24 @@ public class WarriorCompanionEntity extends PathfinderMob {
         }
     }
 
+    /** Ticks que o escudo ainda fica erguido sozinho (ver holdShield); quando zera, o escudo abaixa. */
+    private int shieldHoldTicks = 0;
+
+    /**
+     * Ergue o escudo e mantém por pelo menos {@code ticks}. Chamar de novo só estende o tempo, sem baixar e
+     * subir o escudo (o vanilla só considera "bloqueando" depois de 5 ticks erguido, então piscar o escudo
+     * fazia ele nunca bloquear de verdade e quase não aparecer).
+     */
+    public void holdShield(int ticks) {
+        if (getShieldHand() == null) return;
+        raiseShield();
+        if (this.isUsingItem() && this.getUseItem().getItem() instanceof ShieldItem) {
+            this.shieldHoldTicks = Math.max(this.shieldHoldTicks, ticks);
+        }
+    }
+
     public void lowerShield() {
+        this.shieldHoldTicks = 0;
         if (this.isUsingItem() && this.getUseItem().getItem() instanceof ShieldItem) {
             this.stopUsingItem();
         }
@@ -1479,6 +1496,11 @@ public class WarriorCompanionEntity extends PathfinderMob {
 
             if (secondWindCooldown > 0) {
                 secondWindCooldown--;
+            }
+
+            // Escudo erguido por tempo (holdShield): abaixa sozinho quando o tempo acaba
+            if (shieldHoldTicks > 0 && --shieldHoldTicks == 0) {
+                lowerShield();
             }
 
             // Regeneração natural lenta fora de combate (desligada por padrão na config; 1 HP a cada 3 s, 5 s depois de qualquer dano)

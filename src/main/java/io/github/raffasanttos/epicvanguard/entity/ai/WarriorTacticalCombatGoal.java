@@ -210,6 +210,11 @@ public class WarriorTacticalCombatGoal extends Goal {
                     break;
                 }
 
+                // Guardião: orbita com o escudo erguido
+                if (isShieldGuardian()) {
+                    warrior.holdShield(5);
+                }
+
                 float strafeSpeed = (warrior.getSpecialization() == WarriorCompanionEntity.SPEC_DUELIST) ? 0.85F : 0.60F;
                 warrior.getMoveControl().strafe(forward, strafeSpeed * strafeDir);
 
@@ -228,6 +233,10 @@ public class WarriorTacticalCombatGoal extends Goal {
             }
 
             case LUNGE -> {
+                // Guardião: avança protegido e só abaixa o escudo na hora do golpe
+                if (isShieldGuardian() && (distSq > reachSqr || attackCooldown > 2)) {
+                    warrior.holdShield(5);
+                }
                 // Bote ofensivo: acelera direto ao alcance de ataque (recalcula o caminho a cada 4 ticks, não todo tick)
                 if (distSq <= 9.0D) {
                     // Colado no alvo o pathfinding costuma "chegar" e parar a meio bloco: anda direto até ele
@@ -272,15 +281,15 @@ public class WarriorTacticalCombatGoal extends Goal {
 
             case DISENGAGE -> {
                 // Se for Guardião e tiver escudo: ergue a guarda durante o desengajamento!
-                if (warrior.getSpecialization() == WarriorCompanionEntity.SPEC_GUARDIAN && warrior.hasShield()) {
-                    warrior.raiseShield();
+                if (isShieldGuardian()) {
+                    warrior.holdShield(5);
                 } else if (warrior.getSpecialization() == WarriorCompanionEntity.SPEC_DUELIST) {
                     // Duelista circula ágil para o lado oposto
                     warrior.getMoveControl().strafe(-0.2F, 0.70F * strafeDir);
                 }
 
                 if (phaseTicks <= 0) {
-                    warrior.lowerShield();
+                    if (!isShieldGuardian()) warrior.lowerShield(); // Guardião segue com o escudo erguido na órbita
                     comboCount = 0;
                     strafeDir = -strafeDir; // Inverte o sentido do próximo ataque
                     maxCombo = getMaxComboForSpec();
@@ -292,6 +301,10 @@ public class WarriorTacticalCombatGoal extends Goal {
                 }
             }
         }
+    }
+
+    private boolean isShieldGuardian() {
+        return warrior.getSpecialization() == WarriorCompanionEntity.SPEC_GUARDIAN && warrior.hasShield();
     }
 
     private double getAttackReachSqr(LivingEntity target) {
