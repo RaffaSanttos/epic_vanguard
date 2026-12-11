@@ -1506,8 +1506,11 @@ public class WarriorCompanionEntity extends PathfinderMob {
                 WarriorRangedHelper.manageWeaponSwap(this);
             }
 
-            // Reparo em descanso: sentado (fogueira/taverna), fora de combate, a cada 5 s
-            if (this.tickCount % 100 == 0 && this.getPose() == Pose.SITTING && !this.isFighting()) {
+            // Reparo em descanso, a cada 5 s fora de combate: sentado (fogueira/taverna) ou de Guarda
+            // (em Guarda, só depois de 10 s sem levar dano, para não consertar no meio de uma luta)
+            boolean restingForRepair = this.getPose() == Pose.SITTING
+                    || (this.getCombatMode() == MODE_GUARD && (this.tickCount - this.lastDamageTick) > 200);
+            if (this.tickCount % 100 == 0 && restingForRepair && !this.isFighting()) {
                 WarriorEquipmentWear.tryFieldRepair(this);
             }
 

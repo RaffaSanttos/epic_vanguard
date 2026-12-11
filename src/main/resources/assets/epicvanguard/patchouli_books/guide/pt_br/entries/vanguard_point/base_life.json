@@ -11,7 +11,7 @@
     {
       "type": "patchouli:text",
       "title": "Descanso",
-      "text": "Fora de combate, os companheiros sentam para descansar perto de uma $(item)fogueira$() acesa ou, depois de contratados, perto de um $(item)Vanguard Point$() (a até 8 blocos).$(li)Em $(thing)Guarda$() ou $(thing)Parado$() descansam sempre que podem.$(li)Em $(thing)Seguir$() só enquanto você fica parado ou agachado por perto.$(br2)Sentados, eles $(thing)reparam o equipamento$() com materiais da mochila."
+      "text": "Fora de combate, os companheiros sentam para descansar perto de uma $(item)fogueira$() acesa ou, depois de contratados, perto de um $(item)Vanguard Point$() (a até 8 blocos).$(li)Em $(thing)Guarda$() ou $(thing)Parado$() descansam sempre que podem.$(li)Em $(thing)Seguir$() só enquanto você fica parado ou agachado por perto.$(br2)Sentados, ou em $(thing)Guarda$() depois de 10 segundos sem levar dano, eles $(thing)reparam o equipamento$() com materiais da mochila."
     }
   ]
 }

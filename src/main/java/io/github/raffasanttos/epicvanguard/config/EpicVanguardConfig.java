@@ -132,7 +132,7 @@ public final class EpicVanguardConfig {
                 .comment("Warn the owner once when an equipped item drops below this fraction of durability (0 = off).")
                 .defineInRange("lowDurabilityWarning", 0.10D, 0.0D, 0.5D);
         FIELD_REPAIR = b
-                .comment("Resting companions (sitting at a campfire or tavern) repair their gear with materials from the backpack.")
+                .comment("Resting companions (sitting at a campfire or tavern, or in Guard stance out of combat) repair their gear with materials from the backpack.")
                 .define("fieldRepair", true);
         AUTO_SWAP_BROKEN = b
                 .comment("When an item breaks, equip a replacement from the backpack.")
