@@ -47,7 +47,23 @@ public class PacketRecruitWarrior {
             if (warrior.isRecruited() || warrior.isDuelMode() || warrior.distanceTo(player) > 8.0F) return;
 
             int cost = warrior.getRecruitCost();
-            if (cost <= 0 || consumeGoldCoins(player, cost)) {
+            long paidCol = 0;
+            boolean paid = cost <= 0 || consumeGoldCoins(player, cost);
+            if (!paid && io.github.raffasanttos.epicvanguard.compat.MarketBridge.active()) {
+                // Aincrad Market: as moedas que faltam são pagas em Col.
+                int coins = countGoldCoins(player);
+                long col = io.github.raffasanttos.epicvanguard.compat.MarketBridge.colFor(cost - coins);
+                if (io.github.raffasanttos.epicvanguard.compat.MarketBridge.withdraw(player, col)) {
+                    consumeGoldCoins(player, coins);
+                    paidCol = col;
+                    paid = true;
+                }
+            }
+            if (paid) {
+                if (paidCol > 0) {
+                    player.sendSystemMessage(Component.translatable("epicvanguard.text.packet_recruit_warrior.col",
+                            java.text.NumberFormat.getIntegerInstance().format(paidCol)));
+                }
                 warrior.setOwnerUUID(player.getUUID());
                 warrior.setRecruited(true);
                 warrior.applyRecruitDefaults(); // Seguir + pacífico

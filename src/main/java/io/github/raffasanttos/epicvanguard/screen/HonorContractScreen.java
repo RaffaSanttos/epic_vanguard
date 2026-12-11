@@ -50,7 +50,7 @@ public class HonorContractScreen extends AbstractContainerScreen<HonorContractMe
             }
         }
 
-        boolean canAfford = isCreative || coins >= cost;
+        boolean canAfford = isCreative || coins >= cost || colCovers(coins, cost);
 
         this.recruitButton = Button.builder(
                 Component.literal(canAfford ? I18n.get("epicvanguard.ui.honor_contract_screen.1") : I18n.get("epicvanguard.ui.honor_contract_screen.2")),
@@ -91,7 +91,8 @@ public class HonorContractScreen extends AbstractContainerScreen<HonorContractMe
         int coins = player != null ? countPlayerCoins(player) : 0;
         boolean isCreative = player != null && player.isCreative();
         int cost = warrior.getRecruitCost();
-        boolean canAfford = isCreative || coins >= cost;
+        boolean canAfford = isCreative || coins >= cost || colCovers(coins, cost);
+        boolean withCol = !isCreative && coins < cost && canAfford;
 
         // Titulo centralizado
         String titleStr = I18n.get("epicvanguard.ui.honor_contract_screen.3");
@@ -116,7 +117,11 @@ public class HonorContractScreen extends AbstractContainerScreen<HonorContractMe
         guiGraphics.drawString(this.font, I18n.get("epicvanguard.ui.honor_contract_screen.10") + coinStr, 18, 72, 0x333333, false);
 
         // Mensagem descritiva com quebra de linha automatica dentro das margens do pergaminho
-        String desc = canAfford
+        String desc = withCol
+                ? I18n.get("epicvanguard.ui.honor_contract_screen.col", cost - coins,
+                        java.text.NumberFormat.getIntegerInstance().format(io.github.raffasanttos.epicvanguard.compat.MarketBridge.colFor(cost - coins)),
+                        java.text.NumberFormat.getIntegerInstance().format(io.github.raffasanttos.epicvanguard.compat.MarketBridge.clientBalance()))
+                : canAfford
                 ? I18n.get("epicvanguard.ui.honor_contract_screen.11")
                 : I18n.get("epicvanguard.ui.honor_contract_screen.12") + (cost - coins) + I18n.get("epicvanguard.ui.honor_contract_screen.13");
         guiGraphics.drawWordWrap(this.font, FormattedText.of(desc), 18, 90, 154, 0x444444);
@@ -127,6 +132,13 @@ public class HonorContractScreen extends AbstractContainerScreen<HonorContractMe
         renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, delta);
         renderTooltip(guiGraphics, mouseX, mouseY);
+    }
+
+    /** Aincrad Market: o saldo em Col cobre as moedas que faltam? */
+    private static boolean colCovers(int coins, int cost) {
+        return io.github.raffasanttos.epicvanguard.compat.MarketBridge.active()
+                && io.github.raffasanttos.epicvanguard.compat.MarketBridge.clientBalance()
+                >= io.github.raffasanttos.epicvanguard.compat.MarketBridge.colFor(cost - coins);
     }
 
     /** Inventário principal + mão secundária (moedas no offhand também pagam). */
