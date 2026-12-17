@@ -16,7 +16,14 @@
     {
       "type": "patchouli:crafting",
       "recipe": "epicvanguard:vanguard_horn",
-      "text": "Four copper ingots and a gold coin."
+      "text": "Four copper ingots and a gold coin.",
+      "flag": "!mod:aincradmarket"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "epicvanguard:vanguard_horn_col",
+      "text": "Four copper ingots and a gold coin.",
+      "flag": "mod:aincradmarket"
     }
   ]
 }

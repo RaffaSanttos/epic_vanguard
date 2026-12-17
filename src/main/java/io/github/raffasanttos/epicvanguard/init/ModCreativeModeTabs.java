@@ -14,10 +14,11 @@ public class ModCreativeModeTabs {
 
     public static final RegistryObject<CreativeModeTab> VANGUARD_TAB = CREATIVE_MODE_TABS.register("vanguard_tab",
             () -> CreativeModeTab.builder()
-                    .icon(() -> new ItemStack(ModItems.GOLD_COIN.get()))
+                    .icon(() -> new ItemStack(ModItems.VANGUARD_POINT.get()))
                     .title(Component.translatable("itemGroup.epicvanguard.vanguard_tab"))
                     .displayItems((parameters, output) -> {
-                        output.accept(ModItems.GOLD_COIN.get());
+                        // Com o Aincrad Market as moedas de Col substituem a Moeda de Ouro.
+                        if (!io.github.raffasanttos.epicvanguard.compat.Currency.col()) output.accept(ModItems.GOLD_COIN.get());
                         output.accept(ModItems.VANGUARD_POINT.get());
                         output.accept(ModItems.VANGUARD_HORN.get());
                         output.accept(ModItems.BERSERKER_SPAWN_EGG.get());

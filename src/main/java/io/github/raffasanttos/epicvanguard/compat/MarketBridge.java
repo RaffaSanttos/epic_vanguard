@@ -1,18 +1,20 @@
 package io.github.raffasanttos.epicvanguard.compat;
 
-import io.github.raffasanttos.epicvanguard.init.ModItems;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.ModList;
 
 import java.lang.reflect.Method;
+import java.util.Collections;
+import java.util.List;
 
 /**
- * Ponte opcional com o Aincrad Market (por reflexão, sem dependência): a parte do recrutamento que faltar
- * em Moedas de Ouro pode ser paga em Col, pelo valor de mercado da moeda.
+ * Ponte opcional com o Aincrad Market (por reflexão, sem dependência). Com o mercado instalado e a opção ligada,
+ * as moedas de Col substituem a Moeda de Ouro em tudo (ver {@link Currency}).
  */
 public final class MarketBridge {
-    private static Method balance, withdraw, value, enabled, clientBalance;
+    private static Method enabled, colPerCoin, coinValue, coinTotal, pay, give, stacks;
     private static boolean checked;
 
     private MarketBridge() {}
@@ -20,73 +22,80 @@ public final class MarketBridge {
     private static boolean init() {
         if (!checked) {
             checked = true;
-            if (ModList.get().isLoaded("aincradmarket")) {
+            if (ModList.get() != null && ModList.get().isLoaded("aincradmarket")) {
                 try {
                     Class<?> api = Class.forName("io.github.raffasanttos.aincradmarket.api.MarketApi");
-                    balance = api.getMethod("balance", ServerPlayer.class);
-                    withdraw = api.getMethod("withdraw", ServerPlayer.class, long.class);
-                    value = api.getMethod("value", Item.class);
                     enabled = api.getMethod("vanguardRecruitWithCol");
+                    colPerCoin = api.getMethod("vanguardColPerCoin");
+                    coinValue = api.getMethod("coinValue", ItemStack.class);
+                    coinTotal = api.getMethod("coinTotal", Player.class);
+                    pay = api.getMethod("payWithCoins", ServerPlayer.class, long.class);
+                    give = api.getMethod("giveCoins", ServerPlayer.class, long.class);
+                    stacks = api.getMethod("coinStacks", long.class);
                 } catch (ReflectiveOperationException | LinkageError e) {
-                    balance = null;
+                    // Mercado antigo, sem moedas de Col: o Vanguard continua com a Moeda de Ouro.
+                    enabled = null;
                 }
             }
         }
-        return balance != null;
+        return enabled != null;
     }
 
-    /** Mercado instalado, opção ligada e a moeda tem valor. */
+    /** Mercado com moedas de Col instalado e a opção ligada. */
     public static boolean active() {
         try {
-            return init() && (boolean) enabled.invoke(null) && coinValue() > 0;
+            return init() && (boolean) enabled.invoke(null);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }
     }
 
-    /** Valor de uma Moeda de Ouro em Col. */
-    public static long coinValue() {
-        if (!init()) return 0;
+    /** Col por Moeda de Ouro (preços do Vanguard em Col = moedas × isto). */
+    public static long colPerCoin() {
         try {
-            return (long) value.invoke(null, ModItems.GOLD_COIN.get());
+            return init() ? Math.max(1L, (long) colPerCoin.invoke(null)) : 1L;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            return 0;
+            return 1L;
         }
     }
 
-    /** Col necessário para cobrir tantas moedas. */
-    public static long colFor(int coins) {
-        return coins <= 0 ? 0 : coinValue() * coins;
-    }
-
-    public static long balance(ServerPlayer p) {
-        if (!init()) return 0;
+    public static long coinValue(ItemStack stack) {
         try {
-            return (long) balance.invoke(null, p);
+            return init() ? (long) coinValue.invoke(null, stack) : 0L;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            return 0;
+            return 0L;
         }
     }
 
-    public static boolean withdraw(ServerPlayer p, long amount) {
-        if (!init()) return false;
+    public static long coinTotal(Player player) {
         try {
-            return (boolean) withdraw.invoke(null, p, amount);
+            return init() ? (long) coinTotal.invoke(null, player) : 0L;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return 0L;
+        }
+    }
+
+    public static boolean pay(ServerPlayer player, long amount) {
+        try {
+            return init() && (boolean) pay.invoke(null, player, amount);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }
     }
 
-    /** Saldo no cliente (para a tela do contrato). */
-    public static long clientBalance() {
-        if (!init()) return 0;
+    public static void give(ServerPlayer player, long amount) {
         try {
-            if (clientBalance == null) {
-                clientBalance = Class.forName("io.github.raffasanttos.aincradmarket.client.ClientMarket").getMethod("balance");
-            }
-            return (long) clientBalance.invoke(null);
-        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-            return 0;
+            if (init() && amount > 0) give.invoke(null, player, amount);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static List<ItemStack> stacks(long amount) {
+        try {
+            return init() ? (List<ItemStack>) stacks.invoke(null, amount) : Collections.emptyList();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return Collections.emptyList();
         }
     }
 }

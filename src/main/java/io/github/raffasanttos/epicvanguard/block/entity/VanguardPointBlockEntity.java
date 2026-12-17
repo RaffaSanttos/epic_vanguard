@@ -37,12 +37,17 @@ public class VanguardPointBlockEntity extends BlockEntity implements MenuProvide
     public static int requiredCoins() {
         return io.github.raffasanttos.epicvanguard.config.EpicVanguardConfig.contractCoins();
     }
+
+    /** Preço do edital no dinheiro atual (Moedas de Ouro, ou Col com o Aincrad Market). */
+    public static long requiredValue() {
+        return io.github.raffasanttos.epicvanguard.compat.Currency.price(requiredCoins());
+    }
     public static final int DEFAULT_CONTRACT_TICKS = 7 * 24000; // 7 dias in-game = 168.000 ticks
 
     private final ItemStackHandler itemHandler = new ItemStackHandler(1) {
         @Override
         public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return stack.is(ModItems.GOLD_COIN.get());
+            return io.github.raffasanttos.epicvanguard.compat.Currency.accepts(stack);
         }
 
         @Override
@@ -115,6 +120,12 @@ public class VanguardPointBlockEntity extends BlockEntity implements MenuProvide
         return totalTicks;
     }
 
+    /** Valor do que está no slot (uma moeda de Col de 1.000 vale 1.000). */
+    public long getStoredValue() {
+        ItemStack s = itemHandler.getStackInSlot(0);
+        return io.github.raffasanttos.epicvanguard.compat.Currency.unit(s) * s.getCount();
+    }
+
     public int getStoredCoins() {
         return itemHandler.getStackInSlot(0).getCount();
     }
@@ -163,21 +174,18 @@ public class VanguardPointBlockEntity extends BlockEntity implements MenuProvide
         if (contractActive) return false;
         if (player.isCreative()) return true;
         // Não pode usar moedas que outro jogador depositou
-        return getStoredCoins() >= requiredCoins() && canAccessCoins(player);
+        return getStoredValue() >= requiredValue() && canAccessCoins(player);
     }
 
     public boolean startContract(Player player) {
         if (!canStartContract(player)) return false;
 
         if (!player.isCreative()) {
-            itemHandler.extractItem(0, requiredCoins(), false);
-            // Devolve imediatamente qualquer moeda excedente (troco) ao jogador!
-            int remaining = itemHandler.getStackInSlot(0).getCount();
-            if (remaining > 0) {
-                ItemStack change = itemHandler.extractItem(0, remaining, false);
-                if (!player.getInventory().add(change)) {
-                    player.drop(change, false);
-                }
+            // Tira tudo do slot, cobra o preço e devolve o troco já em moedas.
+            long stored = getStoredValue();
+            itemHandler.extractItem(0, itemHandler.getStackInSlot(0).getCount(), false);
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                io.github.raffasanttos.epicvanguard.compat.Currency.refund(sp, stored - requiredValue());
             }
         }
 

@@ -164,7 +164,7 @@
   "epicvanguard.text.packet_post_vanguard_contract.3": "§cYou need to deposit 20 Gold Coins at the post to summon a new company.",
   "epicvanguard.text.packet_recruit_warrior.1": "§6[%s] §aPact of honor sealed! I am at your command.",
   "epicvanguard.text.packet_recruit_warrior.col": "§6Paid %s Col from your Aincrad Market balance for the missing coins.",
-  "epicvanguard.text.packet_recruit_warrior.2": "§cYou need %s Gold Coins to hire %s.",
+  "epicvanguard.text.packet_recruit_warrior.2": "§cYou need %s to hire %s.",
   "epicvanguard.text.packet_rename_warrior.1": "§cYou can only rename warriors who swore loyalty to you!",
   "epicvanguard.text.packet_rename_warrior.2": "§6✦ [Vanguard] §aYour companion is now called §e§l%s§a!",
   "epicvanguard.text.honor_contract_screen.1": "§cClose",
@@ -506,5 +506,9 @@
   "epicvanguard.perk.planted_banner.name": "Planted Banner",
   "epicvanguard.perk.planted_banner.desc": "On Guard, the aura reaches 6 more blocks.",
   "epicvanguard.perk.last_stand.name": "Last Stand",
-  "epicvanguard.perk.last_stand.desc": "Allies in the aura below half health\nget Resistance II."
+  "epicvanguard.perk.last_stand.desc": "Allies in the aura below half health\nget Resistance II.",
+  "epicvanguard.currency.gold": "%s Gold Coins",
+  "epicvanguard.currency.col": "%s Col",
+  "epicvanguard.ui.honor_contract_screen.wallet": "§8Your coins: ",
+  "epicvanguard.ui.honor_contract_screen.missing": "§4Not enough coins. You need %s more to hire."
 }

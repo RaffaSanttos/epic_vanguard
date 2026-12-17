@@ -64,7 +64,7 @@ public class VanguardPointMenu extends AbstractContainerMenu {
         this.addSlot(new SlotItemHandler(handler, 0, 87, 55) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
-                return !isContractActive() && stack.is(ModItems.GOLD_COIN.get()) && blockEntity.canAccessCoins(menuPlayer);
+                return !isContractActive() && io.github.raffasanttos.epicvanguard.compat.Currency.accepts(stack) && blockEntity.canAccessCoins(menuPlayer);
             }
 
             @Override
@@ -123,6 +123,12 @@ public class VanguardPointMenu extends AbstractContainerMenu {
         return data.get(5);
     }
 
+    /** Valor do que está no slot, lido do próprio item (o ContainerData só leva 16 bits). */
+    public long getStoredValue() {
+        ItemStack s = this.slots.get(0).getItem();
+        return io.github.raffasanttos.epicvanguard.compat.Currency.unit(s) * s.getCount();
+    }
+
     public BlockPos getPos() {
         return pos;
     }
@@ -148,7 +154,7 @@ public class VanguardPointMenu extends AbstractContainerMenu {
                 slot.onQuickCraft(stackInSlot, itemstack);
             } else {
                 // Do jogador para o slot de moedas do bloco
-                if (stackInSlot.is(ModItems.GOLD_COIN.get()) && !isContractActive()) {
+                if (io.github.raffasanttos.epicvanguard.compat.Currency.accepts(stackInSlot) && !isContractActive()) {
                     if (!this.moveItemStackTo(stackInSlot, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }

@@ -1,0 +1,27 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "aincradmarket"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "C  ",
+    "CG ",
+    " CC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "aincradmarket:col_coin_silver"
+    }
+  },
+  "result": {
+    "item": "epicvanguard:vanguard_horn",
+    "count": 1
+  }
+}

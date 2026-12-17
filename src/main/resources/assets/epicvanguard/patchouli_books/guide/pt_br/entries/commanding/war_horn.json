@@ -16,7 +16,14 @@
     {
       "type": "patchouli:crafting",
       "recipe": "epicvanguard:vanguard_horn",
-      "text": "Quatro barras de cobre e uma moeda de ouro."
+      "text": "Quatro barras de cobre e uma moeda de ouro.",
+      "flag": "!mod:aincradmarket"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "epicvanguard:vanguard_horn_col",
+      "text": "Quatro barras de cobre e uma moeda de ouro.",
+      "flag": "mod:aincradmarket"
     }
   ]
 }

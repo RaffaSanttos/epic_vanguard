@@ -31,6 +31,7 @@ public class EpicVanguardMod {
         ModEntityTypes.ENTITY_TYPES.register(modEventBus);
         ModMenus.MENUS.register(modEventBus);
         ModCreativeModeTabs.CREATIVE_MODE_TABS.register(modEventBus);
+        io.github.raffasanttos.epicvanguard.compat.ColCoinLootModifier.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
         net.minecraftforge.fml.ModLoadingContext.get().registerConfig(

@@ -7,7 +7,14 @@
     {
       "type": "patchouli:crafting",
       "recipe": "epicvanguard:vanguard_point_shaped",
-      "text": "O $(item)Vanguard Point$() é um mural onde você chama novos mercenários para a sua base."
+      "text": "O $(item)Vanguard Point$() é um mural onde você chama novos mercenários para a sua base.",
+      "flag": "!mod:aincradmarket"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "epicvanguard:vanguard_point_shaped_col",
+      "text": "O $(item)Vanguard Point$() é um mural onde você chama novos mercenários para a sua base.",
+      "flag": "mod:aincradmarket"
     },
     {
       "type": "patchouli:text",

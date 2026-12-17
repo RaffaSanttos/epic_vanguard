@@ -46,24 +46,10 @@ public class PacketRecruitWarrior {
 
             if (warrior.isRecruited() || warrior.isDuelMode() || warrior.distanceTo(player) > 8.0F) return;
 
-            int cost = warrior.getRecruitCost();
-            long paidCol = 0;
-            boolean paid = cost <= 0 || consumeGoldCoins(player, cost);
-            if (!paid && io.github.raffasanttos.epicvanguard.compat.MarketBridge.active()) {
-                // Aincrad Market: as moedas que faltam são pagas em Col.
-                int coins = countGoldCoins(player);
-                long col = io.github.raffasanttos.epicvanguard.compat.MarketBridge.colFor(cost - coins);
-                if (io.github.raffasanttos.epicvanguard.compat.MarketBridge.withdraw(player, col)) {
-                    consumeGoldCoins(player, coins);
-                    paidCol = col;
-                    paid = true;
-                }
-            }
+            // Preço em Moedas de Ouro; com o Aincrad Market vira Col e só se paga com moedas de Col.
+            long cost = io.github.raffasanttos.epicvanguard.compat.Currency.price(warrior.getRecruitCost());
+            boolean paid = cost <= 0 || io.github.raffasanttos.epicvanguard.compat.Currency.pay(player, cost);
             if (paid) {
-                if (paidCol > 0) {
-                    player.sendSystemMessage(Component.translatable("epicvanguard.text.packet_recruit_warrior.col",
-                            java.text.NumberFormat.getIntegerInstance().format(paidCol)));
-                }
                 warrior.setOwnerUUID(player.getUUID());
                 warrior.setRecruited(true);
                 warrior.applyRecruitDefaults(); // Seguir + pacífico
@@ -89,42 +75,20 @@ public class PacketRecruitWarrior {
                         Component.translatable("epicvanguard.text.warrior_companion_entity.11", warrior.getWarriorName())
                 ), buf -> buf.writeInt(warrior.getId()));
             } else {
-                player.sendSystemMessage(Component.translatable("epicvanguard.text.packet_recruit_warrior.2", cost, warrior.getWarriorName()));
+                player.sendSystemMessage(Component.translatable("epicvanguard.text.packet_recruit_warrior.2",
+                        io.github.raffasanttos.epicvanguard.compat.Currency.component(cost), warrior.getWarriorName()));
             }
         });
         return true;
     }
 
-    /** Inventário principal + mão secundária (moedas no offhand também pagam). */
-    private static Iterable<ItemStack> coinStacks(Player player) {
-        java.util.List<ItemStack> stacks = new java.util.ArrayList<>(player.getInventory().items);
-        stacks.addAll(player.getInventory().offhand);
-        return stacks;
-    }
-
+    /** Dinheiro do jogador no inventário (Moedas de Ouro, ou Col em moedas com o Aincrad Market). */
     public static int countGoldCoins(ServerPlayer player) {
-        int total = 0;
-        for (ItemStack stack : coinStacks(player)) {
-            if (!stack.isEmpty() && stack.is(ModItems.GOLD_COIN.get())) {
-                total += stack.getCount();
-            }
-        }
-        return total;
+        return (int) Math.min(Integer.MAX_VALUE, io.github.raffasanttos.epicvanguard.compat.Currency.held(player));
     }
 
+    /** Paga do inventário; criativo não paga. */
     public static boolean consumeGoldCoins(ServerPlayer player, int amount) {
-        if (player.isCreative()) return true;
-        if (countGoldCoins(player) < amount) return false;
-
-        int remaining = amount;
-        for (ItemStack stack : coinStacks(player)) {
-            if (!stack.isEmpty() && stack.is(ModItems.GOLD_COIN.get())) {
-                int take = Math.min(remaining, stack.getCount());
-                stack.shrink(take);
-                remaining -= take;
-                if (remaining <= 0) break;
-            }
-        }
-        return true;
+        return io.github.raffasanttos.epicvanguard.compat.Currency.pay(player, amount);
     }
 }

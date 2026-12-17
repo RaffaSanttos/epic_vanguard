@@ -74,8 +74,8 @@ public class VanguardPointScreen extends AbstractContainerScreen<VanguardPointMe
         Player player = Minecraft.getInstance().player;
         boolean isCreative = player != null && player.isCreative();
         boolean active = menu.isContractActive();
-        int coins = menu.getStoredCoins();
-        boolean canAfford = isCreative || coins >= VanguardPointBlockEntity.requiredCoins();
+        long coins = menu.getStoredValue();
+        boolean canAfford = isCreative || coins >= VanguardPointBlockEntity.requiredValue();
 
         if (active) {
             postButton.active = false;
@@ -138,8 +138,10 @@ public class VanguardPointScreen extends AbstractContainerScreen<VanguardPointMe
             guiGraphics.drawString(this.font, I18n.get("epicvanguard.ui.vanguard_point_screen.4"), 15, 23, 0x333333, false);
             guiGraphics.drawString(this.font, I18n.get("epicvanguard.ui.vanguard_point_screen.5"), 15, 34, 0x333333, false);
 
-            int coins = menu.getStoredCoins();
-            String coinStatus = (coins >= VanguardPointBlockEntity.requiredCoins() ? "§2§l" : "§c§l") + coins + I18n.get("epicvanguard.ui.vanguard_point_screen.6");
+            long coins = menu.getStoredValue();
+            long need = VanguardPointBlockEntity.requiredValue();
+            String coinStatus = (coins >= need ? "§2§l" : "§c§l") + java.text.NumberFormat.getIntegerInstance().format(coins)
+                    + " §8/ §6§l" + io.github.raffasanttos.epicvanguard.compat.Currency.format(need);
             guiGraphics.drawString(this.font, I18n.get("epicvanguard.ui.vanguard_point_screen.7") + coinStatus, 15, 45, 0x333333, false);
 
             guiGraphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0x404040, false);

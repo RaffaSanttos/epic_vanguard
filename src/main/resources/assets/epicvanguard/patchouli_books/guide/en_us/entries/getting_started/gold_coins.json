@@ -15,5 +15,6 @@
       "recipe2": "epicvanguard:gold_nuggets_from_coin",
       "text": "Two gold ingots make one coin. A coin can be melted back into 18 gold nuggets."
     }
-  ]
+  ],
+  "flag": "!mod:aincradmarket"
 }

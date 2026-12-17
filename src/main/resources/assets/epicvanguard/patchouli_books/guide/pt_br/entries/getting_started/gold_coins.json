@@ -15,5 +15,6 @@
       "recipe2": "epicvanguard:gold_nuggets_from_coin",
       "text": "Dois lingotes de ouro fazem uma moeda. Uma moeda pode ser desfeita em 18 pepitas de ouro."
     }
-  ]
+  ],
+  "flag": "!mod:aincradmarket"
 }

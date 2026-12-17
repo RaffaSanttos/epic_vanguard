@@ -7,7 +7,14 @@
     {
       "type": "patchouli:crafting",
       "recipe": "epicvanguard:vanguard_point_shaped",
-      "text": "The $(item)Vanguard Point$() is a notice board where you call new mercenaries to your base."
+      "text": "The $(item)Vanguard Point$() is a notice board where you call new mercenaries to your base.",
+      "flag": "!mod:aincradmarket"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "epicvanguard:vanguard_point_shaped_col",
+      "text": "The $(item)Vanguard Point$() is a notice board where you call new mercenaries to your base.",
+      "flag": "mod:aincradmarket"
     },
     {
       "type": "patchouli:text",
