@@ -174,6 +174,73 @@ public class FeatureTests {
         helper.succeed();
     }
 
+    /** Pelo tick de verdade: o guerreiro de Guarda gasta o material da mochila e a armadura e a arma perdem o dano. */
+    @GameTest(template = PLATFORM, timeoutTicks = 300)
+    public static void guardRepairsOwnGearOnTick(GameTestHelper helper) {
+        WarriorCompanionEntity w = spawn(helper, ModEntityTypes.GUARDIAN_COMPANION.get(), 0, 0);
+        recruit(w, UUID.randomUUID());
+        w.setCombatMode(WarriorCompanionEntity.MODE_GUARD);
+        // O guerreiro afunda na plataforma do teste e leva dano "inWall", que reinicia a espera de 10 s da Guarda
+        w.setInvulnerable(true);
+        WarriorInventory inv = w.getWarriorInventory();
+        ItemStack chest = new ItemStack(Items.IRON_CHESTPLATE);
+        chest.setDamageValue(chest.getMaxDamage() * 6 / 10); // o mais gasto: consertado primeiro
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.setDamageValue(sword.getMaxDamage() * 55 / 100); // depois a espada
+        inv.setItem(WarriorInventory.SLOT_CHEST, chest);
+        inv.setItem(WarriorInventory.SLOT_WEAPON_MAIN, sword);
+        inv.setItem(WarriorInventory.SLOT_BACKPACK_START + 3, new ItemStack(Items.IRON_INGOT, 3));
+        int chestBefore = chest.getDamageValue();
+        int swordBefore = sword.getDamageValue();
+
+        // (Guardião: o Guerreiro base vira uma classe sorteada no primeiro tick)
+        // Um reparo a cada 5 s: depois de ~10 s, os dois itens consertados e 2 lingotes gastos
+        helper.runAfterDelay(210, () -> {
+            ItemStack c = inv.getItem(WarriorInventory.SLOT_CHEST);
+            ItemStack s = inv.getItem(WarriorInventory.SLOT_WEAPON_MAIN);
+            check(helper, c.getDamageValue() < chestBefore, "a armadura deveria perder dano (" + c.getDamageValue() + ")");
+            check(helper, s.getDamageValue() < swordBefore, "a espada deveria perder dano (" + s.getDamageValue() + ")");
+            check(helper, inv.getItem(WarriorInventory.SLOT_BACKPACK_START + 3).getCount() == 1,
+                    "deveria gastar 2 lingotes, sobraram " + inv.getItem(WarriorInventory.SLOT_BACKPACK_START + 3).getCount());
+            helper.succeed();
+        });
+    }
+
+    /** Na Guarda, um alvo marcado longe não trava o reparo; um alvo ao lado, sim. Fora da Guarda (Seguir), não repara. */
+    @GameTest(template = PLATFORM)
+    public static void guardRepairOnlyBlockedByNearbyFight(GameTestHelper helper) {
+        WarriorCompanionEntity w = spawn(helper, ModEntityTypes.WARRIOR_COMPANION.get(), -4, -4);
+        recruit(w, UUID.randomUUID());
+        w.setCombatMode(WarriorCompanionEntity.MODE_FOLLOW);
+        check(helper, !w.canRepairGearNow(), "seguindo o dono não deveria reparar");
+
+        w.setCombatMode(WarriorCompanionEntity.MODE_GUARD);
+        check(helper, w.canRepairGearNow(), "de Guarda e sem luta deveria poder reparar");
+
+        Zombie far = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 1, 4).offset(4, 20, 4));
+        w.setTarget(far);
+        check(helper, w.canRepairGearNow(), "alvo a mais de 8 blocos não deveria travar o reparo");
+
+        Zombie near = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, CENTER.offset(-3, 0, -4));
+        w.setTarget(near);
+        check(helper, !w.canRepairGearNow(), "alvo ao lado deveria travar o reparo");
+        helper.succeed();
+    }
+
+    @GameTest(template = PLATFORM)
+    public static void repairMaterialMatchesItem(GameTestHelper helper) {
+        check(helper, WarriorEquipmentWear.isRepairMaterial(new ItemStack(Items.IRON_SWORD), new ItemStack(Items.IRON_INGOT)),
+                "lingote de ferro conserta espada de ferro");
+        check(helper, WarriorEquipmentWear.isRepairMaterial(new ItemStack(Items.LEATHER_BOOTS), new ItemStack(Items.LEATHER)),
+                "couro conserta bota de couro");
+        check(helper, !WarriorEquipmentWear.isRepairMaterial(new ItemStack(Items.IRON_SWORD), new ItemStack(Items.DIAMOND)),
+                "diamante não conserta espada de ferro");
+        // Sem o SLU no ambiente de teste, a integração fica desligada
+        check(helper, io.github.raffasanttos.epicvanguard.compat.SluRepairCompat.repairStone() == null,
+                "sem o SLU não deveria achar a Repairstone");
+        helper.succeed();
+    }
+
     // ── combate à distância e fogo amigo ─────────────────────────────────────
 
     @GameTest(template = PLATFORM)

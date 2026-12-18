@@ -500,6 +500,25 @@ public class WarriorCompanionEntity extends PathfinderMob {
         return nearbyThreats.isEmpty() ? null : nearbyThreats.get(0);
     }
 
+    /**
+     * Pode consertar o equipamento agora (reparo com material da mochila, a cada 5 s)?
+     * Sentado (fogueira/taverna) fora de combate, ou de Guarda depois de 10 s sem levar dano. Na Guarda só
+     * conta como luta um alvo perto (8 blocos) e à vista: um monstro marcado lá longe, atrás de uma parede,
+     * travava o reparo do guarda a noite inteira.
+     */
+    public boolean canRepairGearNow() {
+        if (this.getPose() == Pose.SITTING) return !this.isFighting();
+        if (!this.isRecruited() || this.getCombatMode() != MODE_GUARD) return false;
+        if ((this.tickCount - this.lastDamageTick) <= 200) return false;
+        LivingEntity target = this.getTarget();
+        if (target != null && target.isAlive() && target != this.getOwner()
+                && this.distanceToSqr(target) <= 64.0D && this.hasLineOfSight(target)) {
+            return false;
+        }
+        LivingEntity lastHurt = this.getLastHurtByMob();
+        return lastHurt == null || !lastHurt.isAlive() || (this.tickCount - this.getLastHurtByMobTimestamp()) >= 60;
+    }
+
     public boolean isFighting() {
         LivingEntity target = this.getTarget();
         if (target != null && target.isAlive() && target != this.getOwner()) {
@@ -1530,9 +1549,7 @@ public class WarriorCompanionEntity extends PathfinderMob {
 
             // Reparo em descanso, a cada 5 s fora de combate: sentado (fogueira/taverna) ou de Guarda
             // (em Guarda, só depois de 10 s sem levar dano, para não consertar no meio de uma luta)
-            boolean restingForRepair = this.getPose() == Pose.SITTING
-                    || (this.getCombatMode() == MODE_GUARD && (this.tickCount - this.lastDamageTick) > 200);
-            if (this.tickCount % 100 == 0 && restingForRepair && !this.isFighting()) {
+            if (this.tickCount % 100 == 0 && canRepairGearNow()) {
                 WarriorEquipmentWear.tryFieldRepair(this);
             }
 

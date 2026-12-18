@@ -185,9 +185,19 @@ public final class WarriorEquipmentWear {
     public static int findRepairMaterial(WarriorInventory inv, ItemStack toRepair) {
         for (int i = WarriorInventory.SLOT_BACKPACK_START; i <= WarriorInventory.SLOT_BACKPACK_END; i++) {
             ItemStack m = inv.getItem(i);
-            if (!m.isEmpty() && toRepair.getItem().isValidRepairItem(toRepair, m)) return i;
+            if (isRepairMaterial(toRepair, m)) return i;
         }
         return -1;
+    }
+
+    /**
+     * Material que conserta o item: o mesmo da bigorna ({@code isValidRepairItem}: lingote, couro, tábuas,
+     * a Repairstone nas peças do SLU...) ou, com o SLU instalado, a Repairstone em qualquer item {@code slu:*}.
+     */
+    public static boolean isRepairMaterial(ItemStack toRepair, ItemStack material) {
+        if (material.isEmpty() || toRepair.isEmpty()) return false;
+        if (toRepair.getItem().isValidRepairItem(toRepair, material)) return true;
+        return io.github.raffasanttos.epicvanguard.compat.SluRepairCompat.repairsSluItem(toRepair, material);
     }
 
     private static void warnOwner(WarriorCompanionEntity warrior, ItemStack broken) {

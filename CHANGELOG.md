@@ -1,5 +1,17 @@
 # Changelog — Epic Vanguard
 
+## 1.1.1 (Minecraft 1.20.1, Forge 47.x)
+
+### English
+
+- Companions on **Guard** no longer stop repairing their gear because of a monster they marked far away (behind a wall, out of reach). Only a target within 8 blocks and in sight, or a hit in the last 3 seconds, counts as a fight.
+- With **Souls Like Universe** (SLU) installed, the **Repairstone** in the backpack repairs any SLU weapon, shield or armor (25% per stone, as in the anvil). Optional: Epic Vanguard still runs without SLU.
+
+### Português
+
+- Companheiros de **Guarda** não param mais de consertar o equipamento por causa de um monstro marcado lá longe (atrás de uma parede, fora de alcance). Só conta como luta um alvo a até 8 blocos e à vista, ou um golpe levado nos últimos 3 segundos.
+- Com o **Souls Like Universe** (SLU) instalado, a **Repairstone** na mochila conserta qualquer arma, escudo ou armadura do SLU (25% por pedra, como na bigorna). Opcional: o Epic Vanguard continua funcionando sem o SLU.
+
 ## 1.0.25 (Minecraft 1.20.1, Forge 47.x)
 
 ### English

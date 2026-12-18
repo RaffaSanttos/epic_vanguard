@@ -18,6 +18,7 @@ Mercenary companions for **Minecraft 1.20.1 (Forge 47.x)**. Hire warriors with g
 - **Protection:** they block arrows, dodge creepers and step in when you are about to die.
 - **Guide book** in English and Portuguese (needs Patchouli, optional).
 - **Epic Fight** (optional): companions fight with its animations.
+- **Souls Like Universe** (optional): a Repairstone in the backpack repairs the companion's SLU gear.
 
 ## Commands
 
@@ -99,6 +100,7 @@ Companheiros mercenários para **Minecraft 1.20.1 (Forge 47.x)**. Contrate guerr
 - **Proteção:** bloqueiam flechas, fogem de creepers e intervêm quando você está para morrer.
 - **Livro guia** em inglês e português (precisa do Patchouli, opcional).
 - **Epic Fight** (opcional): os companheiros lutam com as animações dele.
+- **Souls Like Universe** (opcional): a Repairstone na mochila conserta o equipamento do SLU do companheiro.
 
 ## Comandos
 
